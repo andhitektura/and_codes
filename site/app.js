@@ -1308,3 +1308,18 @@ syncPins();
 renderTree();
 window.addEventListener('hashchange', route);
 route();
+
+// ---------- the shared top bar (studio-bar.js) ----------
+// Its language button runs this app's switch; a plain question typed to ANDi searches the notes.
+function hookStudioBar() {
+  if (!window.studioBar) return;
+  window.studioBar.onLang(() => document.getElementById('lang-btn')?.click());
+  window.studioBar.onSearch((q) => {
+    const box = document.getElementById('search');
+    if (!box) return;
+    box.value = q;
+    box.focus();
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+if (window.studioBar) hookStudioBar(); else document.addEventListener('DOMContentLoaded', hookStudioBar);

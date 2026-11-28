@@ -994,3 +994,15 @@ a.st-bad, .row.st-bad a { color: var(--dim) !important; }
 @media (min-width: 1281px) {
   .right { grid-row: 2; padding-top: 1mm; }
 }
+
+/* ───────────── the studio bar (studio-bar.js): the shortcuts, globe and profile get the room they need ───────────── */
+@media (min-width: 861px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .topbar .search-wrap { justify-self: center; width: 100%; max-width: 160mm; }
+  .topbar .top-left { gap: 3mm; }
+}
+@media (max-width: 860px) {
+  .topbar .sb-name { display: none; }  /* the mark alone, as the app name was hidden here before */
+  .topbar .sb-brand svg { height: 18px; }
+  .topbar .top-left, .topbar .top-right { gap: 1.5mm; }
+}
