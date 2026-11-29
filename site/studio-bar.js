@@ -6,7 +6,8 @@
  *                                        and the app's name, linking to the app's home; hovering it (or a first tap
  *                                        on a phone) shows the other studio apps, each in its own colour
  *   ... the app's own middle (breadcrumbs, search) ...
- *   <span data-studio-switch></span>    the globe: the studio's website
+ *   <span data-studio-switch></span>    nothing any more (the studio's website is in the logo's menu); kept so old pages
+ *                                        don't break
  *   <span data-studio-profile></span>   the profile button and its menu (the app's admin items, sign out)
  *   <script src="studio-bar.js" data-app="projects" data-home="#/" data-staff="1" defer></script>
  *
@@ -126,6 +127,10 @@
 .sb-mark svg{width:18px;height:18px}
 .sb-t{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-s{display:block;font-size:12px;color:#a0a0a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-site{margin-top:6px;position:relative}
+.sb-site::before{content:'';position:absolute;left:8px;right:8px;top:-4px;border-top:1.5px solid #333}
+.sb-site .sb-mark svg{width:18px;height:18px}
+.sb-site .sb-t{color:#e1e1e1}
 .sb-here{color:var(--sb-accent);font-weight:400;font-size:11px;margin-left:6px}
 .sb-who{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:6px 8px 10px;border-bottom:1px solid #3a3a3a;margin-bottom:6px}
 .sb-who .sb-av{width:36px;height:36px;font-size:14px}
@@ -216,7 +221,7 @@
 `;
 
   let user = null, items = [], askedAccess = false, langFn = null, searchFn = null, utils = [];
-  let sw, globe, appsBox, wrap, prof, popProf;
+  let appsBox, wrap, prof, popProf;
 
   const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const visible = () => APPS.filter((a) => staff || !a.staff || a.id === current);
@@ -229,7 +234,6 @@
 
   function renderSwitch() {
     const L = lang(), t = T[L];
-    if (globe) { globe.href = site(); globe.title = t.site; globe.setAttribute('aria-label', t.site); }
     if (!appsBox) return;
     appsBox.setAttribute('aria-label', t.apps);
     appsBox.innerHTML = `<div class="sb-head">${esc(t.apps)}</div>` + visible().map((a) => {
@@ -237,7 +241,10 @@
       return `<a class="sb-app" href="${here ? esc(home) : a.href}" style="--sb-accent:${a.accent}"${here ? ' aria-current="page"' : ''}>`
         + `<span class="sb-mark" aria-hidden="true">${esc(a.mark)}</span>`
         + `<span><span class="sb-t">${esc(name)}${here ? `<span class="sb-here">${esc(t.here)}</span>` : ''}</span><span class="sb-s">${esc(text)}</span></span></a>`;
-    }).join('');
+    }).join('')
+      // the studio's website, last, under a line
+      + `<a class="sb-app sb-site" href="${site()}" style="--sb-accent:#e1e1e1"><span class="sb-mark" aria-hidden="true">${ICON.globe}</span>`
+      + `<span><span class="sb-t">andhitektura.com</span><span class="sb-s">${esc(t.site)}</span></span></a>`;
   }
 
   function renderProfile() {
@@ -679,17 +686,8 @@
       new MutationObserver(() => { renderBrand(a); paintLang(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     }
 
-    const swSlot = document.querySelector('[data-studio-switch]');
-    if (swSlot) {
-      sw = document.createElement('span');
-      sw.className = 'sb-switch';
-      globe = document.createElement('a');
-      globe.className = 'sb-icon sb-globe';
-      globe.innerHTML = ICON.globe;
-      sw.append(globe);
-      swSlot.replaceWith(sw);
-      renderSwitch();
-    }
+    // The globe used to sit here; the studio's website is now the last entry in the logo's menu.
+    document.querySelector('[data-studio-switch]')?.remove();
 
     const profSlot = document.querySelector('[data-studio-profile]');
     if (profSlot) {
