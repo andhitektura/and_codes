@@ -1002,13 +1002,13 @@ a.st-bad, .row.st-bad a { color: var(--dim) !important; }
   .topbar .top-left { gap: 3mm; }
 }
 @media (max-width: 860px) {
-  .topbar .sb-name { display: none; }  /* the mark alone, as the app name was hidden here before */
+  .topbar .sb-name { font-size: 14px; }  /* the app's name stays beside the mark on phones too */
   .topbar .sb-brand svg { height: 18px; }
   .topbar .top-left, .topbar .top-right { gap: 1.5mm; }
 }
 
 /* ───────────── studio bar: search and tools live with ANDi ───────────── */
-/* studio-bar.js sets html.sb-search when ANDi's bubble searches this app, and html.sb-tools when Links, Pinned and Tree
+/* index.html starts with these classes (so nothing flashes while the page loads); studio-bar.js sets html.sb-search when ANDi's bubble searches this app, and html.sb-tools when Links, Pinned and Tree
    open above ANDi. Then the top search bar and the side column (and its drawer button) step aside. */
 html.sb-search .search-wrap { display: none !important; }
 html.sb-tools #right, html.sb-tools #toggle-right { display: none !important; }

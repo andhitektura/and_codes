@@ -887,7 +887,7 @@ html.sb-dlg-on{overflow:hidden}
   function renderUtils() {
     if (!utilsBox) return;
     utilsBox.hidden = false;
-    document.documentElement.classList.toggle('sb-tools', utils.some((u) => u.el));
+    if (utils.some((u) => u.el)) document.documentElement.classList.add('sb-tools'); // only adds, as sb-search
     const cur = (i) => (chat.view === 'util' && chat.util === i ? ' sb-cur' : '');
     utilsBox.innerHTML = `<button type="button" class="sb-util${chat.view === 'bookmarks' ? ' sb-cur' : ''}" data-u="bookmarks" style="--sb-accent:#a77ed6">${esc(T[lang()].bookmarks)}</button>`
       + utils.map((u, i) => `<button type="button" class="sb-util${cur(i)}" data-u="${i}" style="--sb-accent:${esc(u.accent || '#e1e1e1')}">${esc(typeof u.label === 'function' ? u.label() : u.label)}</button>`).join('');
@@ -978,7 +978,8 @@ html.sb-dlg-on{overflow:hidden}
   }
 
   // <html class="sb-search">: ANDi's bubble searches this app, so the app can hide its own search bar
-  function paintSearchClass() { document.documentElement.classList.toggle('sb-search', !!(searchFn && andi)); }
+  // (it only ever adds: the app's index.html may start with the class, so the old search bar never flashes on load)
+  function paintSearchClass() { if (searchFn && andi) document.documentElement.classList.add('sb-search'); }
   function setOpen(on) {
     andi.classList.toggle('sb-on', on);
     andi.querySelector('.sb-andi-btn').setAttribute('aria-expanded', String(on));
