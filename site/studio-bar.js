@@ -38,7 +38,8 @@
  * person or a channel in the hub's chat (functions/api/chat in and_hub; it lets projects and atlas in).
  * Opening ANDi opens the chat above it: favourites first, then direct contacts, then the channels and project chats
  * you are in. A conversation opens in the panel to read and reply, or expanded: the hub's chat.html in a popup over
- * the page, like the team popups on andhitektura.com (backdrop, card, round close; Esc or a click outside closes it).
+ * the page, like the team popups on andhitektura.com (backdrop, card, round close; Esc or a click outside closes it),
+ * standing on the bottom of the screen so the text box is there, newest messages at the bottom.
  * Between the panel and ANDi sit the app's utilities (setUtilities).
  */
 (() => {
@@ -221,6 +222,7 @@
 .sb-pnote a,.sb-more{color:#f0c84b}
 .sb-more{display:block;margin:6px;font-size:13px;text-decoration:none}
 .sb-msgs{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sb-msgs::before{content:'';margin-top:auto}
 .sb-m{max-width:85%;align-self:flex-start}
 .sb-m.sb-mine{align-self:flex-end}
 .sb-mw{font-size:11px;color:#8c8c8c;margin:4px 2px 2px}
@@ -275,11 +277,11 @@
 .sb-uv .sb-ph b{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .sb-ubody{flex:1;min-height:0;display:flex;flex-direction:column}
 .sb-ubody>*{flex:1;min-height:0;overflow:auto;opacity:1!important;visibility:visible!important}
-.sb-dlg{width:min(210mm,calc(100vw - 10mm));max-width:none;height:calc(100dvh - 16mm);max-height:none;padding:0;border:0;background:none;overflow:visible}
+.sb-dlg{width:min(210mm,calc(100vw - 10mm));max-width:none;height:calc(100dvh - 8mm);max-height:none;margin:auto auto 0;padding:0;border:0;background:none;overflow:visible}
 .sb-dlg::backdrop{background:rgb(18 18 18 / .78)}
 .sb-dlg[open] .sb-dlg-card{animation:sb-rise .45s cubic-bezier(.22,1,.36,1)}
 @keyframes sb-rise{from{opacity:0;transform:translateY(18px)}}
-.sb-dlg-card{height:100%;border-radius:14px;overflow:hidden;background:#232323;box-shadow:0 0 0 3px #232323,0 0 0 5px #8a8a8a}
+.sb-dlg-card{height:100%;border-radius:14px 14px 0 0;overflow:hidden;background:#232323;box-shadow:0 0 0 3px #232323,0 0 0 5px #8a8a8a}
 .sb-dlg iframe{display:block;width:100%;height:100%;border:0;background:#232323}
 html.sb-dlg-on{overflow:hidden}
 @media (max-width:640px){.sb-dlg{width:100vw;height:100dvh;margin:0;max-height:none}.sb-dlg-card{border-radius:0;box-shadow:none}}
