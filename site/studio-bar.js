@@ -73,7 +73,7 @@
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
       attach: 'Attach', attachTitle: 'Attach', findItems: 'Find a task, project, topic…', pasteLink: 'Or paste a studio link (https://…andhitektura.com/…)',
-      file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', tooBig: 'Files up to 25 MB',
+      file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message.',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
       fromChat: 'From the chat', nothingFound: 'Nothing found', results: 'Results', searching: 'Searching…',
@@ -95,7 +95,7 @@
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
       attach: 'Прикачи', attachTitle: 'Прикачи', findItems: 'Најди задача, проект, тема…', pasteLink: 'Или залепи линк од студиото (https://…andhitektura.com/…)',
-      file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', tooBig: 'Датотеки до 25 MB',
+      file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
       bookmark: 'Обележи', bookmarked: 'Обележано', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката.',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
       fromChat: 'Од разговорот', nothingFound: 'Ништо не е најдено', results: 'Резултати', searching: 'Се бара…',
@@ -303,7 +303,7 @@
 .sb-prow .sb-item-k{grid-row:span 2}
 .sb-prow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-prow span:last-child{font-size:12px;color:#8c8c8c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-toast{position:absolute;left:50%;bottom:64px;translate:-50% 0;background:#e1e1e1;color:#232323;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;pointer-events:none}
+.sb-toast{position:absolute;left:50%;bottom:64px;translate:-50% 0;background:#e1e1e1;color:#232323;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;max-width:90%;text-align:center;cursor:pointer}
 .sb-panel{position:relative}
 .sb-bm{display:flex;align-items:center;gap:4px}.sb-bm .sb-item{flex:1;margin:4px 0}
 .sb-sug .sb-res{display:block;min-width:0}.sb-sug .sb-res b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -964,12 +964,13 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       renderList();
     } catch (e) { /* stays as it was */ }
   }
-  function toast(msg) {
+  function toast(msg, ms = 1600) {
     const el = document.createElement('div');
     el.className = 'sb-toast';
     el.textContent = msg;
     panel.appendChild(el);
-    setTimeout(() => el.remove(), 1600);
+    el.addEventListener('click', () => el.remove());
+    setTimeout(() => el.remove(), ms);
   }
   // A list to pick from, inside the panel: things to attach (mode 'attach') or a project for a new task (mode 'task').
   function renderPick() {
@@ -1022,8 +1023,11 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     if (HUB !== '') { popout(chat.open?.id); return; }
     const f = document.createElement('input');
     f.type = 'file';
+    f.hidden = true;
+    document.body.appendChild(f); // some browsers drop the choice of an input that is not in the page
     f.addEventListener('change', async () => {
       const file = f.files[0];
+      f.remove();
       if (!file || !chat.open) return;
       if (file.size > 25 * 1024 * 1024) { toast(T[lang()].tooBig); return; }
       toast(T[lang()].uploading);
@@ -1033,7 +1037,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
         chat.pending = await r.json();
         endPick();
-      } catch (e) { toast(String(e.message || e)); }
+      } catch (e) { toast(`${T[lang()].uploadFailed}: ${e.message || e}`, 12000); }
     });
     f.click();
   }
