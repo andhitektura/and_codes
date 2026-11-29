@@ -1321,5 +1321,18 @@ function hookStudioBar() {
     box.focus();
     box.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  // The side panels (Links, Pinned, Tree) as buttons between ANDi's chat and ANDi: a click shows that panel.
+  const openTool = (name) => {
+    if (document.body.classList.contains('right-folded') && typeof setFold === 'function') setFold(false);
+    const drawer = document.getElementById('toggle-right');
+    if (drawer && drawer.offsetParent !== null) document.body.classList.add('show-right');
+    openPanel(name);
+  };
+  window.studioBar.setUtilities?.([...document.querySelectorAll('#right .panel[data-panel]')].map((p) => ({
+    id: p.dataset.panel,
+    label: () => p.querySelector('.pn-title')?.textContent || p.dataset.panel,
+    accent: getComputedStyle(p).getPropertyValue('--accent').trim() || '#e1e1e1',
+    onClick: () => openTool(p.dataset.panel),
+  })));
 }
 if (window.studioBar) hookStudioBar(); else document.addEventListener('DOMContentLoaded', hookStudioBar);

@@ -22,10 +22,15 @@
  *                              button only flips <html lang>
  *   studioBar.onSearch(fn)     what a plain question typed in ANDi's bubble does (fn(text)); without it the bubble
  *                              only sends messages
+ *   studioBar.setUtilities([{ id, label, accent, onClick }])   the app's own tools (Links, Pinned, Tree…), shown as
+ *                              buttons between ANDi's chat panel and ANDi
  * The language follows <html lang>.
  *
  * ANDi sits in the bottom-right corner of every app, with a bubble: type to search the app, or @ to write to a
  * person or a channel in the hub's chat (functions/api/chat in and_hub; it lets projects and atlas in).
+ * Opening ANDi opens the chat above it: favourites first, then direct contacts, then the channels and project chats
+ * you are in. A conversation opens in the panel to read and reply, or in its own window (the hub's chat.html).
+ * Between the panel and ANDi sit the app's utilities (setUtilities).
  */
 (() => {
   if (window.studioBar) return;
@@ -51,12 +56,20 @@
       sent: 'Sent to', open: 'Open', noHub: 'Sign in to the hub to write from here', openHub: 'Open the chat',
       noMatch: 'No one by that name', failed: 'Could not send. Try again in the hub.', andi: 'ANDi', channel: 'channel', person: 'person', nothingYet: 'Write the message after the name, then Enter.',
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
-      signOut: 'Sign out', signIn: 'Sign in', all: 'All tools' },
+      signOut: 'Sign out', signIn: 'Sign in', all: 'All tools',
+      chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
+      star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Open in its own window', back: 'Back',
+      reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
+      empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread` },
     mk: { lang: 'English', bubble: 'Барај, или @ за порака до некого', bubbleNoSearch: 'Напиши @ за порака до некого',
       sent: 'Испратено до', open: 'Отвори', noHub: 'Најави се во хабот за да пишуваш од тука', openHub: 'Отвори го разговорот',
       noMatch: 'Нема никој со тоа име', failed: 'Не се испрати. Обиди се во хабот.', andi: 'АНДи', channel: 'канал', person: 'личност', nothingYet: 'Напиши ја пораката по името, па Enter.',
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
-      signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки' },
+      signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки',
+      chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
+      star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Отвори во посебен прозорец', back: 'Назад',
+      reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
+      empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани` },
   };
   const lang = () => ((document.documentElement.lang || 'en').toLowerCase().startsWith('mk') ? 'mk' : 'en');
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -72,6 +85,10 @@
     globe: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9M12 3C9.4 5.6 8.1 8.6 8.1 12s1.3 6.4 3.9 9"/></svg>',
     person: '<svg viewBox="0 0 10 10" aria-hidden="true" fill="currentColor"><circle cx="5" cy="2.6" r="2.3"/><path d="M0.6 10C0.9 7 2.7 5.6 5 5.6S9.1 7 9.4 10Z"/></svg>',
     chev: '<svg viewBox="0 0 10 10" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4l2.5 2.5L7.5 4"/></svg>',
+    star: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+    pop: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    back: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    send: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1l1.8 6.4 9 1-9 1-1.8 6.4a.9.9 0 0 0 1.3 1z"/></svg>',
   };
 
   const css = `
@@ -141,12 +158,64 @@
 .sb-sug .sb-note{color:#afafaf;cursor:default}
 .sb-sug .sb-note:hover{background:none}
 .sb-sug a{color:#f0c84b}
-@media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}}
+.sb-andi-btn{position:relative}
+.sb-andi-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;pointer-events:none}
+.sb-andi-n[hidden]{display:none}
+.sb-stack{position:absolute;right:0;bottom:calc(100% + 10px);display:none;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+.sb-andi.sb-on .sb-stack{display:flex}
+.sb-andi.sb-sugon .sb-panel{display:none}
+.sb-panel{box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);height:min(520px,calc(100vh - 220px));display:flex;flex-direction:column;background:#1c1c1c;color:#e1e1e1;border:2px solid #555;border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-size:14px;line-height:1.35;overflow:hidden;text-align:left}
+.sb-ph{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-bottom:1.5px solid #333;flex:none}
+.sb-ph b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.sb-ph .sb-ph-k{color:#8c8c8c;font-size:12px;font-weight:400;margin-left:6px}
+.sb-ib{all:unset;box-sizing:border-box;flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#a0a0a0;cursor:pointer}
+.sb-ib:hover{background:#2c2c2c;color:#e1e1e1}
+.sb-ib:focus-visible{outline:2px solid #f0c84b;outline-offset:1px}
+.sb-ib svg{width:17px;height:17px}
+.sb-ib.sb-faved{color:#f0c84b}
+.sb-ib.sb-faved svg{fill:currentColor}
+.sb-pl{flex:1;overflow:auto;padding:6px}
+.sb-sec{margin:6px 6px 4px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7d7d7d}
+.sb-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px;border-radius:8px;cursor:pointer}
+.sb-row:hover,.sb-row:focus-visible{background:#2c2c2c;outline:none}
+.sb-row .sb-av{width:28px;height:28px;font-size:11px}
+.sb-row .sb-hash{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;border:1.5px solid #555;color:#f0c84b;font-weight:700}
+.sb-row .sb-hash.sb-ctx{color:#64aaaa}
+.sb-rt{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-rs{display:block;color:#8c8c8c;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-row.sb-unr .sb-rs{color:#e1e1e1}
+.sb-re{display:flex;align-items:center;gap:2px}
+.sb-re .sb-ib{width:26px;height:26px;opacity:.55}
+.sb-row:hover .sb-re .sb-ib,.sb-re .sb-ib.sb-faved{opacity:1}
+.sb-cnt{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.sb-pnote{margin:10px 8px;color:#afafaf;font-size:13px}
+.sb-pnote a,.sb-more{color:#f0c84b}
+.sb-more{display:block;margin:6px;font-size:13px;text-decoration:none}
+.sb-msgs{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.sb-m{max-width:85%;align-self:flex-start}
+.sb-m.sb-mine{align-self:flex-end}
+.sb-mw{font-size:11px;color:#8c8c8c;margin:4px 2px 2px}
+.sb-mine .sb-mw{text-align:right}
+.sb-mb{background:#2c2c2c;border-radius:12px 12px 12px 3px;padding:7px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sb-mine .sb-mb{background:#e1e1e1;color:#232323;border-radius:12px 12px 3px 12px}
+.sb-mb a{color:inherit;text-decoration:underline}
+.sb-mb.sb-del{font-style:italic;color:#8c8c8c;background:none;border:1px dashed #555}
+.sb-cmp{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1.5px solid #333;flex:none}
+.sb-andi .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:120px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
+.sb-cmp .sb-ib{width:36px;height:36px;background:#f0c84b;color:#232323}
+.sb-cmp .sb-ib:hover{background:#ffd95e;color:#232323}
+.sb-utils{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.sb-utils[hidden]{display:none}
+.sb-util{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:#1c1c1c;border:2px solid #555;color:#e1e1e1;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0 / .35)}
+.sb-util::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--sb-accent,#e1e1e1)}
+.sb-util:hover{border-color:var(--sb-accent,#e1e1e1)}
+.sb-util:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
+@media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
 @media print{.sb-andi{display:none}}
 @media (max-width:640px){.sb-prof .sb-pname,.sb-prof .sb-chev{display:none}.sb-prof{padding:3px}}
 `;
 
-  let user = null, items = [], askedAccess = false, langFn = null, searchFn = null;
+  let user = null, items = [], askedAccess = false, langFn = null, searchFn = null, utils = [];
   let sw, globe, appsBox, wrap, prof, popProf;
 
   const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
@@ -255,10 +324,10 @@
     if (target) { toChip.textContent = (target.kind === 'channel' ? '# ' : '@') + target.name; toChip.title = T[lang()].open; }
     placeholder();
   }
-  function note(html) { sug.innerHTML = `<li class="sb-note">${html}</li>`; sug.hidden = false; shown = []; }
+  function note(html) { sug.innerHTML = `<li class="sb-note">${html}</li>`; sug.hidden = false; shown = []; andi.classList.add('sb-sugon'); }
   async function suggest() {
     const q = atToken();
-    if (q == null) { sug.hidden = true; shown = []; return; }
+    if (q == null) { sug.hidden = true; shown = []; andi.classList.remove('sb-sugon'); return; }
     let list;
     try { list = await loadDir(); } catch (e) {
       return note(`${esc(T[lang()].noHub)} · <a href="https://hub.andhitektura.com/#/~chat" target="_blank" rel="noopener">${esc(T[lang()].openHub)}</a>`);
@@ -270,6 +339,7 @@
     sug.innerHTML = shown.map((x, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}">${x.kind === 'person'
       ? `<span class="sb-av" aria-hidden="true">${esc(initials(x.name))}</span>` : '<span class="sb-hash" aria-hidden="true">#</span>'}<span>${esc(x.name)}</span><span class="sb-kind">${esc(T[lang()][x.kind])}</span></li>`).join('');
     sug.hidden = false;
+    andi.classList.add('sb-sugon');
   }
   function pick(i) {
     const x = shown[i];
@@ -277,7 +347,7 @@
     target = x;
     const caret = input.selectionStart ?? input.value.length;
     input.value = (input.value.slice(0, caret).replace(/(^|\s)@[^@]*$/, '$1') + input.value.slice(caret)).replace(/^\s+/, '');
-    sug.hidden = true; shown = [];
+    sug.hidden = true; shown = []; andi.classList.remove('sb-sugon');
     paintTarget();
     input.focus();
   }
@@ -299,10 +369,232 @@
       note(`${esc(T[lang()].failed)} · <a href="https://hub.andhitektura.com/#/~chat" target="_blank" rel="noopener">${esc(T[lang()].openHub)}</a>`);
     } finally { input.disabled = false; input.focus(); }
   }
+  // ---------- the chat panel above ANDi ----------
+  // Favourites, direct contacts, and the channels and project chats I'm in, from the hub's chat API. A conversation
+  // opens in the panel (read, reply) or in a window of its own (the hub's chat.html). Polls while open.
+  const HUB_URL = 'https://hub.andhitektura.com';
+  const chat = { convs: null, people: null, me: null, open: null, msgs: [], timer: 0, badgeTimer: 0, failed: false };
+  let panel, utilsBox, badge;
+  const popoutUrl = (id) => `${HUB || ''}/chat${lang() === 'mk' ? '?lang=mk' : ''}${id ? '#' + id : ''}`;
+  const popout = (id) => window.open(popoutUrl(id), 'and_chat', 'popup=yes,width=480,height=780');
+  const fmtTime = (iso) => {
+    const d = new Date(iso), now = new Date(), loc = lang() === 'mk' ? 'mk-MK' : 'en-GB';
+    return d.toDateString() === now.toDateString() ? d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+      : d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+  };
+  // Message text: escaped, links clickable (studio and https links only), **bold** as in the hub.
+  const fmtBody = (t) => esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/https:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  const convTitle = (c) => {
+    if (c.kind !== 'dm') return c.title;
+    const other = (c.members || []).find((m) => m.email !== chat.me?.email) || (c.members || [])[0];
+    return other ? other.name : T[lang()].direct;
+  };
+  const totalUnread = () => (chat.convs || []).reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0);
+  function paintBadge() {
+    if (!badge) return;
+    const n = totalUnread();
+    badge.textContent = n > 99 ? '99+' : String(n);
+    badge.hidden = !n;
+  }
+  async function loadConvs() {
+    try {
+      const [r, people] = await Promise.all([hubApi('conversations'), chat.people ? chat.people : hubApi('people')]);
+      chat.convs = r.conversations; chat.me = r.me; chat.people = people; chat.failed = false;
+    } catch (e) { chat.failed = true; }
+    paintBadge();
+  }
+  function rowHtml(x) {
+    const c = x.conv;
+    const unread = c && !c.muted ? c.unread || 0 : 0;
+    const icon = x.person ? `<span class="sb-av" aria-hidden="true">${esc(initials(x.person.name))}</span>`
+      : `<span class="sb-hash${c.kind === 'context' ? ' sb-ctx' : ''}" aria-hidden="true">#</span>`;
+    const sub = c && c.last_id ? `${c.last_name}: ${(c.last_body || T[lang()].deleted).replace(/\*\*/g, '')}` : (x.person ? x.person.email : '');
+    const fav = !!(c && c.fav);
+    return `<div class="sb-row${unread ? ' sb-unr' : ''}" role="button" tabindex="0" data-conv="${c ? c.id : ''}" data-email="${x.person ? esc(x.person.email) : ''}">${icon}
+      <span><span class="sb-rt">${esc(x.name)}</span><span class="sb-rs">${esc(sub)}</span></span>
+      <span class="sb-re">${unread ? `<span class="sb-cnt" title="${esc(T[lang()].unread(unread))}">${unread}</span>` : ''}<button type="button" class="sb-ib${fav ? ' sb-faved' : ''}" data-fav="${fav ? 0 : 1}" title="${esc(fav ? T[lang()].unstar : T[lang()].star)}" aria-label="${esc(fav ? T[lang()].unstar : T[lang()].star)}">${ICON.star}</button></span></div>`;
+  }
+  function renderList() {
+    if (!panel || chat.open) return;
+    const t = T[lang()];
+    const head = `<div class="sb-ph"><b>${esc(t.chat)}${totalUnread() ? `<span class="sb-ph-k">${esc(t.unread(totalUnread()))}</span>` : ''}</b>
+      <button type="button" class="sb-ib" data-act="popout" title="${esc(t.popout)}" aria-label="${esc(t.popout)}">${ICON.pop}</button></div>`;
+    if (chat.failed || !chat.convs) {
+      panel.innerHTML = head + `<div class="sb-pl"><p class="sb-pnote">${chat.failed
+        ? `${esc(t.noHub)} · <a href="${HUB_URL}/#/~chat" target="_blank" rel="noopener">${esc(t.openHub)}</a>` : '…'}</p></div>`;
+      return;
+    }
+    const meEmail = chat.me?.email;
+    const order = (a, b) => ((b.conv?.unread || 0) > 0) - ((a.conv?.unread || 0) > 0) || String(b.conv?.last_at || '').localeCompare(String(a.conv?.last_at || '')) || a.name.localeCompare(b.name);
+    const dmOf = (email) => chat.convs.find((c) => c.kind === 'dm' && (c.members || []).some((m) => m.email === email));
+    const contacts = (chat.people || []).filter((p) => p.email !== meEmail).map((p) => ({ name: p.name, person: p, conv: dmOf(p.email) }));
+    const rooms = chat.convs.filter((c) => c.kind !== 'dm' && (c.joined || c.fav)).map((c) => ({ name: c.title, conv: c }));
+    const all = [...contacts, ...rooms];
+    const favs = all.filter((x) => x.conv?.fav).sort(order);
+    const rest = (list) => list.filter((x) => !x.conv?.fav).sort(order);
+    const sec = (label, list) => (list.length ? `<p class="sb-sec">${esc(label)}</p>${list.map(rowHtml).join('')}` : '');
+    const ch = rest(rooms);
+    panel.innerHTML = head + `<div class="sb-pl">${sec(t.favs, favs)}${sec(t.direct, rest(contacts))}${sec(t.channels, ch)}
+      ${!ch.length && !favs.some((x) => !x.person) ? `<p class="sb-pnote">${esc(t.empty)}</p>` : ''}
+      <a class="sb-more" href="${HUB_URL}/#/~chat"${HUB ? ' target="_blank" rel="noopener"' : ''}>${esc(t.allChannels)} →</a></div>`;
+  }
+  function msgHtml(m, prev) {
+    const mine = m.author_email === chat.me?.email;
+    const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
+    return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? T[lang()].you : m.author_name)} · ${esc(fmtTime(m.created_at))}</div>` : ''}
+      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(T[lang()].deleted) : fmtBody(m.body)}</div></div>`;
+  }
+  function renderConv(keepDraft) {
+    const c = chat.open;
+    if (!panel || !c) return;
+    const t = T[lang()];
+    const draft = keepDraft ? panel.querySelector('textarea')?.value || '' : '';
+    const fav = !!c.fav;
+    panel.innerHTML = `<div class="sb-ph"><button type="button" class="sb-ib" data-act="back" title="${esc(t.back)}" aria-label="${esc(t.back)}">${ICON.back}</button>
+      <b>${esc(convTitle(c))}</b>
+      <button type="button" class="sb-ib${fav ? ' sb-faved' : ''}" data-act="fav" title="${esc(fav ? t.unstar : t.star)}" aria-label="${esc(fav ? t.unstar : t.star)}">${ICON.star}</button>
+      <button type="button" class="sb-ib" data-act="popout" title="${esc(t.popout)}" aria-label="${esc(t.popout)}">${ICON.pop}</button></div>
+      <div class="sb-msgs">${chat.msgs.length ? chat.msgs.map((m, i) => msgHtml(m, chat.msgs[i - 1])).join('') : `<p class="sb-pnote">${esc(t.noMsgs)}</p>`}</div>
+      <form class="sb-cmp"><textarea rows="1" placeholder="${esc(t.reply)}" aria-label="${esc(t.reply)}"></textarea>
+      <button type="submit" class="sb-ib" title="${esc(t.send)}" aria-label="${esc(t.send)}">${ICON.send}</button></form>`;
+    const box = panel.querySelector('.sb-msgs');
+    box.scrollTop = box.scrollHeight;
+    const ta = panel.querySelector('textarea');
+    ta.value = draft;
+  }
+  async function markRead() {
+    const c = chat.open, last = chat.msgs[chat.msgs.length - 1];
+    if (!c || !last) return;
+    try { await hubApi(`c/${c.id}/read`, { id: last.id }); } catch (e) { /* next time */ }
+    const lc = (chat.convs || []).find((x) => x.id === c.id);
+    if (lc) { lc.unread = 0; lc.joined = 1; }
+    paintBadge();
+  }
+  async function openConv(id, email) {
+    try {
+      if (!id && email) id = (await hubApi('conversations', { kind: 'dm', with: email })).id;
+      const c = await hubApi(`c/${id}`);
+      chat.open = c; chat.msgs = c.messages || [];
+      renderConv();
+      panel.querySelector('textarea')?.focus();
+      markRead();
+      schedule();
+    } catch (e) { chat.failed = true; chat.open = null; renderList(); }
+  }
+  function closeConv() { chat.open = null; chat.msgs = []; loadConvs().then(renderList); schedule(); }
+  async function poll() {
+    if (!andi.classList.contains('sb-on')) return;
+    if (chat.open) {
+      const after = chat.msgs.length ? chat.msgs[chat.msgs.length - 1].id : 0;
+      try {
+        const fresh = await hubApi(`c/${chat.open.id}/messages?after=${after}`);
+        if (fresh.length && chat.open) {
+          const box = panel.querySelector('.sb-msgs');
+          const atEnd = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+          chat.msgs.push(...fresh);
+          renderConv(true);
+          const b2 = panel.querySelector('.sb-msgs');
+          if (b2 && !atEnd) b2.scrollTop = b2.scrollHeight - (box.scrollHeight - box.scrollTop);
+          markRead();
+        }
+      } catch (e) { /* keep trying */ }
+    } else { await loadConvs(); renderList(); }
+  }
+  function schedule() {
+    clearInterval(chat.timer);
+    if (andi.classList.contains('sb-on')) chat.timer = setInterval(poll, chat.open ? 4000 : 20000);
+  }
+  async function sendMsg(form) {
+    const ta = form.querySelector('textarea');
+    const body = ta.value.trim();
+    if (!body || !chat.open) return;
+    ta.disabled = true;
+    try {
+      const m = await hubApi(`c/${chat.open.id}/messages`, { body });
+      if (!chat.msgs.some((x) => x.id === m.id)) chat.msgs.push(m);
+      ta.value = '';
+      renderConv();
+      panel.querySelector('textarea')?.focus();
+    } catch (e) {
+      ta.disabled = false;
+      ta.placeholder = T[lang()].failed;
+    }
+  }
+  async function toggleFav(id, email, fav) {
+    try {
+      if (!id && email) id = (await hubApi('conversations', { kind: 'dm', with: email })).id;
+      await hubApi(`c/${id}/fav`, { fav: !!fav });
+      if (chat.open && chat.open.id === id) { chat.open.fav = fav ? 1 : 0; renderConv(true); }
+      await loadConvs();
+      renderList();
+    } catch (e) { /* stays as it was */ }
+  }
+  function renderUtils() {
+    if (!utilsBox) return;
+    utilsBox.hidden = !utils.length;
+    utilsBox.innerHTML = utils.map((u, i) => `<button type="button" class="sb-util" data-u="${i}" style="--sb-accent:${esc(u.accent || '#e1e1e1')}">${esc(typeof u.label === 'function' ? u.label() : u.label)}</button>`).join('');
+  }
+  function mountPanel() {
+    const stack = document.createElement('div');
+    stack.className = 'sb-stack';
+    stack.innerHTML = '<section class="sb-panel" aria-live="polite"></section><div class="sb-utils" hidden></div>';
+    andi.appendChild(stack);
+    panel = stack.querySelector('.sb-panel');
+    utilsBox = stack.querySelector('.sb-utils');
+    badge = document.createElement('span');
+    badge.className = 'sb-andi-n';
+    badge.hidden = true;
+    andi.querySelector('.sb-andi-btn').appendChild(badge);
+    renderUtils();
+    utilsBox.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-u]');
+      const u = b && utils[Number(b.dataset.u)];
+      if (u && u.onClick) { setOpen(false); u.onClick(); }
+    });
+    panel.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        e.stopPropagation();
+        const row = fav.closest('.sb-row');
+        return toggleFav(Number(row.dataset.conv) || null, row.dataset.email, fav.dataset.fav === '1');
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'back') return closeConv();
+      if (act === 'popout') { popout(chat.open?.id); return; }
+      if (act === 'fav' && chat.open) return toggleFav(chat.open.id, null, !chat.open.fav);
+      const row = e.target.closest('.sb-row');
+      if (row) openConv(Number(row.dataset.conv) || null, row.dataset.email);
+    });
+    panel.addEventListener('keydown', (e) => {
+      const row = e.target.closest?.('.sb-row');
+      if (row && (e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openConv(Number(row.dataset.conv) || null, row.dataset.email); }
+      if (e.target.tagName === 'TEXTAREA') {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(e.target.form); }
+        if (e.key === 'Escape') { e.stopPropagation(); closeConv(); }
+      }
+    });
+    panel.addEventListener('input', (e) => {
+      if (e.target.tagName !== 'TEXTAREA') return;
+      e.target.style.height = 'auto';
+      e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
+    });
+    panel.addEventListener('submit', (e) => { e.preventDefault(); sendMsg(e.target); });
+    // the unread count on ANDi, kept fresh while the page is in front
+    const tick = () => { if (document.visibilityState === 'visible' && !andi.classList.contains('sb-on')) loadConvs(); };
+    setTimeout(loadConvs, 1200);
+    chat.badgeTimer = setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', tick);
+  }
+
   function setOpen(on) {
     andi.classList.toggle('sb-on', on);
     andi.querySelector('.sb-andi-btn').setAttribute('aria-expanded', String(on));
-    if (on) input.focus(); else { sug.hidden = true; input.blur(); }
+    if (on) {
+      if (chat.open) renderConv(true); else { renderList(); loadConvs().then(renderList); }
+      if (!chat.open) input.focus();
+    } else { sug.hidden = true; andi.classList.remove('sb-sugon'); input.blur(); }
+    schedule();
   }
   function mountAndi() {
     if (me?.dataset.andi === '0') return;
@@ -311,6 +603,7 @@
     andi.innerHTML = `<div class="sb-bub"><ul class="sb-sug" role="listbox" hidden></ul><div class="sb-bub-box"><span class="sb-bub-to" hidden></span><input class="sb-bub-in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send"></div></div>`
       + `<button type="button" class="sb-andi-btn" aria-expanded="false">${ANDI}</button>`;
     document.body.appendChild(andi);
+    mountPanel();
     bub = andi.querySelector('.sb-bub'); input = andi.querySelector('.sb-bub-in'); sug = andi.querySelector('.sb-sug'); toChip = andi.querySelector('.sb-bub-to');
     const btn = andi.querySelector('.sb-andi-btn');
     const paintBtn = () => { btn.title = T[lang()].andi; btn.setAttribute('aria-label', T[lang()].andi); input.setAttribute('aria-label', input.placeholder); };
@@ -324,11 +617,13 @@
       if ((e.key === 'Enter' || e.key === 'Tab') && !sug.hidden && shown.length) { e.preventDefault(); pick(sel); return; }
       if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
       if (e.key === 'Backspace' && !input.value && target) { target = null; paintTarget(); return; }
-      if (e.key === 'Escape') { e.stopPropagation(); if (!sug.hidden) sug.hidden = true; else setOpen(false); }
+      if (e.key === 'Escape') { e.stopPropagation(); if (!sug.hidden) { sug.hidden = true; andi.classList.remove('sb-sugon'); } else setOpen(false); }
     });
     sug.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(Number(li.dataset.i)); } });
     toChip.addEventListener('click', () => { target = null; paintTarget(); input.focus(); });
-    document.addEventListener('click', (e) => { if (!andi.contains(e.target) && andi.classList.contains('sb-on') && !input.value && !target) setOpen(false); });
+    document.addEventListener('click', (e) => {
+      if (!andi.contains(e.target) && e.target.isConnected && andi.classList.contains('sb-on') && !input.value && !target && !panel.querySelector('textarea')?.value) setOpen(false);
+    });
     // "/" from anywhere that isn't a text field opens the bubble
     document.addEventListener('keydown', (e) => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -336,7 +631,7 @@
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault(); setOpen(true);
     });
-    new MutationObserver(() => { paintTarget(); paintBtn(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (andi.classList.contains('sb-on')) (chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     paintTarget(); paintBtn();
   }
 
@@ -434,6 +729,7 @@
     setStaff(v) { staff = !!v; renderSwitch(); renderProfile(); },
     onLang(fn) { langFn = typeof fn === 'function' ? fn : null; },
     onSearch(fn) { searchFn = typeof fn === 'function' ? fn : null; if (input) placeholder(); },
+    setUtilities(list) { utils = Array.isArray(list) ? list.filter((u) => u && u.label) : []; renderUtils(); },
   };
   window.studioSwitch = window.studioBar; // the old name, for apps not yet updated
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
