@@ -32,6 +32,8 @@
  *                              after; onShow runs as it opens). With el set, <html> gets the class sb-tools, so the
  *                              app can hide its own side column. { onClick } alone just calls onClick.
  * ANDi hides while the expanded chat is open, and wherever the app sets <html class="sb-no-andi"> (the hub's chat page).
+ * It also hides while the app shows a modal (a .scrim, an open <dialog>, or [aria-modal="true"]), so it never covers
+ * the modal's buttons (<html> gets sb-modal meanwhile).
  *   studioBar.showUtility(id)  opens that tool in the panel (true if it could)
  * The language follows <html lang>.
  *
@@ -325,7 +327,7 @@
 .sb-dlg-card{height:100%;border-radius:14px 14px 0 0;overflow:hidden;background:#232323;box-shadow:0 0 0 3px #232323,0 0 0 5px #8a8a8a}
 .sb-dlg iframe{display:block;width:100%;height:100%;border:0;background:#232323}
 html.sb-dlg-on{overflow:hidden}
-html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
+html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:none}
 @media (max-width:640px){.sb-dlg{width:100vw;height:100dvh;margin:0;max-height:none}.sb-dlg-card{border-radius:0;box-shadow:none}}
 .sb-utils[hidden]{display:none}
 .sb-util{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:#1c1c1c;border:2px solid #555;color:#e1e1e1;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0 / .35)}
@@ -1260,6 +1262,13 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     });
     new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (andi.classList.contains('sb-on')) (chat.view === 'util' ? renderUtil() : chat.view === 'bookmarks' ? renderBookmarks() : chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     paintTarget(); paintBtn(); paintSearchClass();
+    // Out of the way of the app's modals (projects' task drawer + scrim, any open <dialog>), so their buttons stay free.
+    const MODAL = '.scrim, dialog[open]:not(.sb-dlg), [aria-modal="true"]:not([hidden])';
+    let modalQ = 0;
+    const paintModal = () => { modalQ = 0; document.documentElement.classList.toggle('sb-modal', !!document.querySelector(MODAL)); };
+    new MutationObserver(() => { if (!modalQ) modalQ = requestAnimationFrame(paintModal); })
+      .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'hidden', 'aria-modal'] });
+    paintModal();
   }
 
   function mount() {
