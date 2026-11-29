@@ -9,19 +9,14 @@
   <link rel="preload" href="fonts/and_Lubrifont/andLubrifont-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/and_Lubrifont/andLubrifont-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script src="studio-line.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Прескокни до содржината</a>
   <div class="app">
     <nav class="rail" id="left" aria-label="Прописи">
       <div class="rail-view" id="view-themes">
-        <div class="countries" id="countries"></div>
-        <div class="rail-start" id="rail-start"></div>
-        <div class="line-box">
-          <span class="ln-cap ln-top" aria-hidden="true"></span>
-          <ol class="themes" id="themes"></ol>
-          <span class="ln-cap ln-bottom" aria-hidden="true"></span>
-        </div>
+        <div class="line-host" id="line"></div>
       </div>
       <div class="rail-view" id="view-act" hidden>
         <div class="act-top">

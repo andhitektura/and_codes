@@ -75,7 +75,25 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
   position: relative;
   overflow-y: auto;
   padding: 0 4mm 0 0;
+  display: flex;
+  flex-direction: column;
 }
+
+/* The themes are the studio's line (studio-line.js, the menu of andhitektura.com): it fills the menu's height above
+   the GitHub and legend buttons. The sizes fit the long theme names; the open theme's acts scroll on the line. */
+#view-themes { flex: 1; min-height: 0; }
+.rail > .rail-view { flex: 1 0 auto; }
+.rail > #view-themes { flex: 1 1 0; }
+.line-host {
+  height: 100%;
+  --sl-fs: 4.8mm; --sl-sub-fs: 3.6mm; --sl-big: 1.3;
+  --sl-ico-x: 4mm; --sl-ico-w: 7mm; --sl-line-c: 17mm; --sl-label-x: 21.5mm;
+}
+.line-host .sl-sub li.st-bad .sl-sl { text-decoration: line-through; text-decoration-color: var(--red); }
+.line-host .sl-sub li.st-warn .sl-tag::after { content: ' ⚠'; color: var(--yellow); }
+.line-host .countries { padding: 0; }
+.line-host .country { height: 6.5mm; min-width: 8mm; font-size: 2.9mm; }
+.rail:has(#view-themes:not([hidden])) .rail-foot { margin-top: 0; padding: 2mm 0 6mm; background: none; }
 .brand {
   font-size: 7mm;
   font-weight: 700;
