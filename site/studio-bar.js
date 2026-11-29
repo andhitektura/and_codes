@@ -77,6 +77,13 @@
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message.',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
       fromChat: 'From the chat', nothingFound: 'Nothing found', results: 'Results', searching: 'Searching…',
+      titleReq: 'Thread title (needed)', needTitle: 'A new thread needs a title', replyThread: 'Reply in the thread', threads: 'Threads',
+      replies: (n) => (n === 1 ? '1 reply' : `${n} replies`), noReplies: 'Reply', noThreads: 'No threads yet. Give the first one a title.',
+      unknown: (c) => `No command ${c}`, pageMark: 'Page', orTry: 'or try',
+      acts: { task: 'made a task', bookmark: 'bookmarked it', forward: 'forwarded it', share: 'shared a link' },
+      cmds: [['/s', 'search this site'], ['/task', 'make a task'], ['/bookmark', 'bookmark this page'], ['@', 'write to someone or a channel']],
+      rot: ['<b>/s</b> to search this site', '<b>@</b> to write to someone', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep this page'],
+      rotChat: ['<b>/s</b> to search the chat', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep it', '<b>@</b> to ping someone'],
       kinds: { task: 'task', project: 'project', file: 'file', note: 'note', message: 'message', announcement: 'announcement', topic: 'topic', link: 'link', 'model-element': 'model' } },
     mk: { lang: 'English', bubble: 'Барај, или @ за порака до некого', bubbleNoSearch: 'Напиши @ за порака до некого',
       sent: 'Испратено до', open: 'Отвори', noHub: 'Најави се во хабот за да пишуваш од тука', openHub: 'Отвори го разговорот',
@@ -92,6 +99,13 @@
       bookmark: 'Обележи', bookmarked: 'Обележано', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката.',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
       fromChat: 'Од разговорот', nothingFound: 'Ништо не е најдено', results: 'Резултати', searching: 'Се бара…',
+      titleReq: 'Наслов на темата (задолжителен)', needTitle: 'Новата тема бара наслов', replyThread: 'Одговори во темата', threads: 'Теми',
+      replies: (n) => (n === 1 ? '1 одговор' : `${n} одговори`), noReplies: 'Одговори', noThreads: 'Уште нема теми. Дај ѝ наслов на првата.',
+      unknown: (c) => `Нема команда ${c}`, pageMark: 'Страница', orTry: 'или пробај',
+      acts: { task: 'направи задача', bookmark: 'ја обележа', forward: 'ја препрати', share: 'сподели линк' },
+      cmds: [['/s', 'барај на сајтот'], ['/task', 'нова задача'], ['/bookmark', 'обележи ја страницата'], ['@', 'напиши некому или на канал']],
+      rot: ['<b>/s</b> за барање на сајтот', '<b>@</b> за порака до некого', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш страницата'],
+      rotChat: ['<b>/s</b> за барање во разговорот', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш', '<b>@</b> за да спомнеш некого'],
       kinds: { task: 'задача', project: 'проект', file: 'датотека', note: 'белешка', message: 'порака', announcement: 'објава', topic: 'тема', link: 'линк', 'model-element': 'модел' } },
   };
   const lang = () => ((document.documentElement.lang || 'en').toLowerCase().startsWith('mk') ? 'mk' : 'en');
@@ -178,6 +192,7 @@
 .sb-bub-box{display:flex;align-items:center;gap:6px;background:#e1e1e1;color:#232323;border-radius:12px 12px 2px 12px;padding:8px 12px;box-shadow:0 6px 22px rgb(0 0 0 / .35)}
 .sb-andi .sb-bub-in{all:unset;flex:1;min-width:0;width:auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px;line-height:1.3;color:#232323!important}
 .sb-andi .sb-bub-in::placeholder{color:#555;opacity:1}
+.sb-andi .sb-bub-in.sb-noph::placeholder{color:transparent}
 .sb-bub-to{flex:none;background:#232323;color:#e1e1e1;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .sb-sug{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#1c1c1c;border:2px solid #555;border-radius:12px;box-shadow:0 10px 32px rgb(0 0 0 / .5);color:#e1e1e1;font-size:14px;max-height:50vh;overflow:auto}
 .sb-sug[hidden]{display:none}
@@ -232,6 +247,31 @@
 .sb-mine .sb-mb{background:#e1e1e1;color:#232323;border-radius:12px 12px 3px 12px}
 .sb-mb a{color:inherit;text-decoration:underline}
 .sb-mb.sb-del{font-style:italic;color:#8c8c8c;background:none;border:1px dashed #555}
+.sb-th{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 9px;border:1.5px solid #383838;border-radius:10px;background:#2c2c2c;cursor:pointer}
+.sb-th:hover,.sb-th:focus-visible{border-color:#555}
+.sb-th b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-th span{display:block;font-size:12px;color:#afafaf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-th em{font-style:normal;color:#f0c84b;font-weight:700;font-size:12px}
+.sb-mt{font-weight:700;margin-bottom:2px}
+.sb-acts{font-size:11px;color:#7d7d7d;margin:2px 4px 0}
+.sb-mine .sb-acts{text-align:right}
+.sb-rule{font-size:11px;color:#7d7d7d;margin:6px 2px 0;text-transform:uppercase;letter-spacing:.08em}
+.sb-at{font-weight:700;color:#f0c84b;text-decoration:none!important}
+.sb-mine .sb-mb .sb-at{color:#8a6a00}
+.sb-andi .sb-ttl{all:unset;box-sizing:border-box;display:block;margin:0 8px;padding:7px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;font-weight:700;flex:none}
+.sb-andi .sb-ttl:focus{box-shadow:0 0 0 2px #f0c84b!important}
+.sb-andi .sb-ttl.sb-need{box-shadow:0 0 0 2px #e14b4b!important}
+.sb-tw{position:relative;flex:1;min-width:0;display:flex}
+.sb-rot{position:absolute;left:0;right:0;top:50%;translate:0 -50%;display:flex;gap:.3em;white-space:nowrap;overflow:hidden;pointer-events:none;font-size:14px;line-height:1.35;color:#555}
+.sb-cmp .sb-rot{left:10px;right:10px;color:#7d7d7d}
+.sb-rot[hidden]{display:none}
+.sb-rot-w{position:relative;flex:1;min-width:0;height:1.35em;overflow:hidden}
+.sb-rot-c{position:absolute;left:0;top:0;white-space:nowrap;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s}
+.sb-rot-c b{color:#232323;font-weight:700}
+.sb-cmp .sb-rot-c b{color:#f0c84b}
+.sb-rot-c.sb-out{transform:translateY(-110%);opacity:0}
+.sb-rot-c.sb-in{transform:translateY(110%);opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce){.sb-rot-c{transition:none}}
 .sb-cmp{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1.5px solid #333;flex:none}
 .sb-andi .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:120px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
 .sb-cmp .sb-ib{width:36px;height:36px;background:#f0c84b;color:#232323}
@@ -400,8 +440,18 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     }).catch((e) => { dirLoad = null; throw e; }));
   }
   const atToken = () => { const m = /(?:^|\s)@([^@]*)$/.exec(input.value.slice(0, input.selectionStart ?? input.value.length)); return m ? m[1] : null; };
+  const chatHere = () => current !== 'codes';
   function placeholder() {
     input.placeholder = target ? T[lang()].nothingYet : (searchFn ? T[lang()].bubble : T[lang()].bubbleNoSearch);
+    paintBubRot();
+  }
+  function paintBubRot() {
+    const r = bub?.querySelector('.sb-rot');
+    if (!r) return;
+    const on = chatHere() && !target && !input.value;
+    r.hidden = !on;
+    if (on) { r.querySelector('.sb-rot-f').textContent = (searchFn ? T[lang()].bubble.split(',')[0] : T[lang()].chat) + ', ' + T[lang()].orTry; fillRot(r, T[lang()].rot); }
+    input.classList.toggle('sb-noph', on);
   }
   function paintTarget() {
     toChip.hidden = !target;
@@ -425,8 +475,20 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
   }
   async function suggest() {
     const q = atToken();
+    // after "/": the commands
+    if (q == null && /^\/\S*$/.test(input.value)) {
+      const w = input.value.slice(1).toLowerCase();
+      const cmds = chatHere() ? T[lang()].cmds.filter(([c]) => c.startsWith('/')) : T[lang()].cmds.slice(0, 1);
+      shown = cmds.filter(([c]) => c.slice(1).startsWith(w)).map(([c, d]) => ({ kind: 'cmd', name: c, sub: d }));
+      if (!shown.length) { sug.hidden = true; andi.classList.remove('sb-sugon'); return; }
+      sel = Math.min(sel, shown.length - 1);
+      sug.innerHTML = shown.map((x, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}"><span class="sb-hash" aria-hidden="true">/</span><span><b>${esc(x.name)}</b> ${esc(x.sub)}</span></li>`).join('');
+      sug.hidden = false; andi.classList.add('sb-sugon');
+      return;
+    }
+    if (q == null && input.value.startsWith('/') && !/^\/(s|search)\s/i.test(input.value)) { sug.hidden = true; shown = []; andi.classList.remove('sb-sugon'); return; }
     if (q == null) {
-      const text = input.value.trim();
+      const text = input.value.replace(/^\/(s|search)\s+/i, '').trim();
       // a plain question: the app's own search, when it gives results back
       if (text.length > 1 && !target && searchFn && searchFn.length !== 0 && searchFn.returnsResults !== false) {
         clearTimeout(searchTimer);
@@ -451,6 +513,12 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
   function pick(i) {
     const x = shown[i];
     if (!x) return;
+    if (x.kind === 'cmd') {
+      sug.hidden = true; shown = []; andi.classList.remove('sb-sugon');
+      if (x.name === '/bookmark') { bubbleCommand('/bookmark'); return; }
+      input.value = x.name + ' '; paintBubRot(); input.focus();
+      return;
+    }
     if (x.kind === 'result') {
       input.value = ''; sug.hidden = true; shown = []; andi.classList.remove('sb-sugon');
       setOpen(false);
@@ -464,8 +532,32 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     paintTarget();
     input.focus();
   }
+  // Commands in the bubble: /s (/search) searches this app, /task makes a task (pick the project), /bookmark keeps this page.
+  function bubbleCommand(text) {
+    const m = /^\/(\w+)\s*([\s\S]*)$/.exec(text);
+    if (!m) return false;
+    const t = T[lang()];
+    const name = m[1].toLowerCase(), args = m[2].trim();
+    if ((name === 's' || name === 'search') && searchFn) { input.value = args; sel = 0; paintBubRot(); input.focus(); suggest(); return true; }
+    if (name === 'help' || !chatHere()) { note(t.cmds.map(([c, d]) => `<b>${esc(c)}</b> ${esc(d)}`).join(' · ')); return true; }
+    if (name === 'task') {
+      input.value = ''; paintBubRot();
+      setOpen(true); chat.open = null; chat.view = 'chat';
+      startPick('task', { body: args || document.title, author_name: chat.me?.name || '', conv_id: 0, id: 0, page: location.href });
+      return true;
+    }
+    if (name === 'bookmark' || name === 'b') {
+      input.value = ''; paintBubRot();
+      hubApi('bookmarks', { item: { kind: 'link', app: current || '', ref: location.hash || location.pathname, title: (args || document.title).slice(0, 120), subtitle: t.pageMark, url: location.href } })
+        .then(() => note(esc(t.bookmarked)), () => note(`${esc(t.failed)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a>`));
+      return true;
+    }
+    note(esc(t.unknown('/' + name)) + ' · ' + t.cmds.map(([c]) => `<b>${esc(c)}</b>`).join(' '));
+    return true;
+  }
   async function submit() {
     const text = input.value.trim();
+    if (!target && text.startsWith('/') && bubbleCommand(text)) return;
     if (!target) {
       if (text && searchFn) {
         if (shown[0]?.kind === 'result') return pick(sel || 0);
@@ -475,6 +567,12 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       return;
     }
     if (!text) return;
+    if (target.kind === 'channel') {
+      const id = target.id;
+      input.value = ''; target = null; paintTarget();
+      popout(id, text);
+      return;
+    }
     input.disabled = true;
     try {
       const conv = target.kind === 'person' ? await hubApi('conversations', { kind: 'dm', with: target.email }) : { id: target.id };
@@ -486,6 +584,23 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       note(`${esc(T[lang()].failed)} · <a href="https://hub.andhitektura.com/#/~chat" target="_blank" rel="noopener">${esc(T[lang()].openHub)}</a>`);
     } finally { input.disabled = false; input.focus(); }
   }
+  // ---------- the rolling hint over an empty text box: a fixed lead, and a command that rolls over every few seconds ----------
+  const rotHtml = (lead) => `<span class="sb-rot" aria-hidden="true"><span class="sb-rot-f">${esc(lead)}</span><span class="sb-rot-w"><span class="sb-rot-c"></span></span></span>`;
+  let rotN = 0;
+  function rollHints() {
+    rotN++;
+    document.querySelectorAll('.sb-andi .sb-rot:not([hidden]) .sb-rot-c').forEach((el) => {
+      const list = el.closest('.sb-cmp') ? T[lang()].rotChat : T[lang()].rot;
+      el.classList.add('sb-out');
+      setTimeout(() => {
+        el.innerHTML = list[rotN % list.length];
+        el.classList.remove('sb-out'); el.classList.add('sb-in');
+        void el.offsetWidth;
+        el.classList.remove('sb-in');
+      }, 450);
+    });
+  }
+  function fillRot(box, list) { const c = box?.querySelector('.sb-rot-c'); if (c && !c.innerHTML) c.innerHTML = list[rotN % list.length]; }
   // ---------- message formatting and attachment cards (shared with the hub's chat pages) ----------
   // A small Markdown: **bold**, *italic*, ~~struck~~, `code`, ```code blocks```, > quotes, - lists, 1. lists, [text](link).
   // Everything is escaped first; links only to https.
@@ -500,7 +615,23 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       .replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
     return h.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
   }
-  function formatMessage(src) {
+  // @ mentions in a formatted message: the names it pinged, highlighted (a channel or a project as a link).
+  function markMentions(html, mentions) {
+    if (!Array.isArray(mentions) || !mentions.length) return html;
+    for (const x of mentions) {
+      if (!x || !x.name) continue;
+      const at = '@' + esc(x.name);
+      const href = x.kind === 'conv' ? `${HUB_URL}/#/~chat/${Number(x.id)}` : x.kind === 'project' ? String(x.url || '') : '';
+      const tag = href && /^https:\/\//.test(href) ? `<a class="sb-at" href="${esc(href)}" target="_blank" rel="noopener" data-at-kind="${x.kind}" data-at-id="${esc(x.id ?? '')}">${at}</a>`
+        : `<span class="sb-at">${at}</span>`;
+      html = html.split(at).join(tag);
+    }
+    return html;
+  }
+  function formatMessage(src, mentions) {
+    return markMentions(formatBlocks(src), mentions);
+  }
+  function formatBlocks(src) {
     const lines = String(src || '').replace(/\r/g, '').split('\n');
     const out = [];
     let i = 0;
@@ -545,13 +676,14 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     kind: 'message', app: 'hub', ref: String(m.id),
     title: String(m.body || m.item?.title || '').replace(/[*_`~>#]/g, '').trim().slice(0, 120) || '…',
     subtitle: `${m.author_name} · ${conv ? convTitle(conv) : ''}`.replace(/ · $/, ''),
-    url: `${HUB_URL}/#/~chat/${m.conv_id}`,
+    url: `${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`,
   });
   // A task from a message: the projects app opens its new-task form, filled in (#/p/:id/board?newtask=…&notes=…).
   function taskUrl(projectId, m, conv) {
-    const first = String(m.body || m.item?.title || '').split('\n').find((x) => x.trim()) || '';
+    const first = String(m.title || m.body || m.item?.title || '').split('\n').find((x) => x.trim()) || '';
     const title = first.replace(/[*_`~>#]/g, '').trim().slice(0, 120);
-    const notes = `${m.body || ''}${m.item ? `\n\n${m.item.title}: ${m.item.url}` : ''}\n\n${T[lang()].fromChat} (${m.author_name}${conv ? ', ' + convTitle(conv) : ''}): ${HUB_URL}/#/~chat/${m.conv_id}`.trim();
+    if (!m.id) return `https://projects.andhitektura.com/#/p/${projectId}/board?newtask=${encodeURIComponent(title)}&notes=${encodeURIComponent(m.page || '')}`;
+    const notes = `${m.body || ''}${m.item ? `\n\n${m.item.title}: ${m.item.url}` : ''}\n\n${T[lang()].fromChat} (${m.author_name}${conv ? ', ' + convTitle(conv) : ''}): ${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`.trim();
     return `https://projects.andhitektura.com/#/p/${projectId}/board?newtask=${encodeURIComponent(title)}&notes=${encodeURIComponent(notes.slice(0, 3800))}`;
   }
   function openTaskForm(url) {
@@ -563,14 +695,14 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
   // Favourites, direct contacts, and the channels and project chats I'm in, from the hub's chat API. A conversation
   // opens in the panel (read, reply) or in a window of its own (the hub's chat.html). Polls while open.
   const HUB_URL = 'https://hub.andhitektura.com';
-  const chat = { convs: null, people: null, me: null, open: null, msgs: [], timer: 0, badgeTimer: 0, failed: false, pending: null, view: 'chat', pick: null };
+  const chat = { convs: null, people: null, me: null, open: null, msgs: [], timer: 0, badgeTimer: 0, failed: false, pending: null, view: 'chat', pick: null, thread: null, lastId: 0 };
   let panel, utilsBox, badge;
   const popoutUrl = (id) => `${HUB || ''}/chat?embed=1${lang() === 'mk' ? '&lang=mk' : ''}${id ? '#' + id : ''}`;
   // Expanding the chat: the hub's chat.html in a popup over the page (a <dialog>), as the team popups on
   // andhitektura.com open: dark backdrop, the card rising in, a round close. Kept once made, so it opens fast again.
   let dlg, dlgFrame;
   const hubOrigin = () => (HUB === '' ? location.origin : HUB_URL);
-  function popout(id) {
+  function popout(id, draft, msg) {
     if (!dlg) {
       dlg = document.createElement('dialog');
       dlg.className = 'sb-dlg';
@@ -587,8 +719,13 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
         if (e.source === dlgFrame.contentWindow && e.data && e.data.type === 'and-chat-close' && dlg.open) dlg.close();
       });
     }
-    if (!dlgFrame.src || dlgFrame.dataset.lang !== lang()) { dlgFrame.dataset.lang = lang(); dlgFrame.src = popoutUrl(id); }
-    else dlgFrame.contentWindow?.postMessage({ type: 'and-chat-open', id: id || 0 }, hubOrigin());
+    if (!dlgFrame.src || dlgFrame.dataset.lang !== lang()) {
+      dlgFrame.dataset.lang = lang();
+      const u = popoutUrl(id);
+      const i = u.indexOf('#');
+      const extra = draft ? `&draft=${encodeURIComponent(draft)}` : '';
+      dlgFrame.src = i < 0 ? u + extra : u.slice(0, i) + extra + u.slice(i) + (msg ? '/' + msg : '');
+    } else dlgFrame.contentWindow?.postMessage({ type: 'and-chat-open', id: id || 0, draft: draft || '', msg: msg || 0 }, hubOrigin());
     if (andi?.classList.contains('sb-on')) setOpen(false);
     document.documentElement.classList.add('sb-dlg-on');
     if (!dlg.open) dlg.showModal();
@@ -656,6 +793,15 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       ${!ch.length && !favs.some((x) => !x.person) ? `<p class="sb-pnote">${esc(t.empty)}</p>` : ''}
       <a class="sb-more" href="${HUB_URL}/#/~chat"${HUB ? ' target="_blank" rel="noopener"' : ''}>${esc(t.allChannels)} →</a></div>`;
   }
+  const actsLine = (m) => (m.acts && m.acts.length ? `<div class="sb-acts">${m.acts.map((a) => esc(`${a.name} ${T[lang()].acts[a.kind] || a.kind}`)).join(' · ')}</div>` : '');
+  function threadRow(m) {
+    const t = T[lang()];
+    const n = m.reply_count || 0;
+    const sn = String(m.body || m.item?.title || '').replace(/[*_`~>#]/g, '').replace(/\s+/g, ' ').trim();
+    return `<button type="button" class="sb-th" data-thread="${m.id}"><b>${esc(m.title || sn.slice(0, 60) || '…')}</b>`
+      + `<span>${esc(m.author_name)} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
+      + `<em>${esc(n ? t.replies(n) : t.noReplies)}</em></button>`;
+  }
   function msgHtml(m, prev) {
     const mine = m.author_email === chat.me?.email;
     const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
@@ -663,26 +809,41 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     const acts = m.deleted ? '' : `<span class="sb-macts"><button type="button" class="sb-ib" data-mact="mark" data-m="${m.id}" title="${esc(t.bookmark)}" aria-label="${esc(t.bookmark)}">${ICON.mark}</button>`
       + `<button type="button" class="sb-ib" data-mact="task" data-m="${m.id}" title="${esc(t.makeTask)}" aria-label="${esc(t.makeTask)}">${ICON.task}</button></span>`;
     return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
-      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : formatMessage(m.body) + itemCard(m.item)}</div></div>`;
+      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
     const c = chat.open;
     if (!panel || !c || chat.pick || chat.view !== 'chat') return;
     const t = T[lang()];
     const draft = keepDraft ? panel.querySelector('textarea')?.value || '' : '';
+    const ttlDraft = keepDraft ? panel.querySelector('.sb-ttl')?.value || '' : '';
     const fav = !!c.fav;
+    const th = chat.thread;
+    const newThread = c.threaded && !th;
+    const list = th ? `${msgHtml(th.root)}<p class="sb-rule">${esc(th.replies.length ? t.replies(th.replies.length) : t.noReplies)}</p>${th.replies.map((m, i) => msgHtml(m, th.replies[i - 1])).join('')}`
+      : newThread ? (chat.msgs.length ? chat.msgs.map(threadRow).join('') : `<p class="sb-pnote">${esc(t.noThreads)}</p>`)
+      : chat.msgs.length ? chat.msgs.map((m, i) => msgHtml(m, chat.msgs[i - 1])).join('') : `<p class="sb-pnote">${esc(t.noMsgs)}</p>`;
+    const ph = th ? t.replyThread : t.reply.replace('…', '');
     panel.innerHTML = `<div class="sb-ph"><button type="button" class="sb-ib" data-act="back" title="${esc(t.back)}" aria-label="${esc(t.back)}">${ICON.back}</button>
-      <b>${esc(convTitle(c))}</b>
+      <b>${esc(th ? th.root.title || convTitle(c) : convTitle(c))}</b>
       <button type="button" class="sb-ib${fav ? ' sb-faved' : ''}" data-act="fav" title="${esc(fav ? t.unstar : t.star)}" aria-label="${esc(fav ? t.unstar : t.star)}">${ICON.star}</button>
       <button type="button" class="sb-ib" data-act="popout" title="${esc(t.popout)}" aria-label="${esc(t.popout)}">${ICON.pop}</button></div>
-      <div class="sb-msgs">${chat.msgs.length ? chat.msgs.map((m, i) => msgHtml(m, chat.msgs[i - 1])).join('') : `<p class="sb-pnote">${esc(t.noMsgs)}</p>`}</div>
+      <div class="sb-msgs">${list}</div>
+      ${newThread ? `<input class="sb-ttl" type="text" maxlength="120" placeholder="${esc(t.titleReq)}" aria-label="${esc(t.titleReq)}" value="${esc(ttlDraft)}">` : ''}
       ${chat.pending ? `<div class="sb-pend">${itemCard(chat.pending)}<button type="button" class="sb-ib" data-act="unattach" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>` : ''}
-      <form class="sb-cmp"><button type="button" class="sb-ib sb-att" data-act="attach" title="${esc(t.attach)}" aria-label="${esc(t.attach)}">${ICON.clip}</button><textarea rows="1" placeholder="${esc(t.reply)}" aria-label="${esc(t.reply)}"></textarea>
+      <form class="sb-cmp"><button type="button" class="sb-ib sb-att" data-act="attach" title="${esc(t.attach)}" aria-label="${esc(t.attach)}">${ICON.clip}</button><span class="sb-tw"><textarea rows="1" aria-label="${esc(ph)}"></textarea>${rotHtml(ph + ', ' + t.orTry)}</span>
       <button type="submit" class="sb-ib" title="${esc(t.send)}" aria-label="${esc(t.send)}">${ICON.send}</button></form>`;
     const box = panel.querySelector('.sb-msgs');
     box.scrollTop = box.scrollHeight;
     const ta = panel.querySelector('textarea');
     ta.value = draft;
+    paintPanelRot();
+  }
+  function paintPanelRot() {
+    const r = panel?.querySelector('.sb-cmp .sb-rot');
+    if (!r) return;
+    r.hidden = !!panel.querySelector('.sb-cmp textarea')?.value;
+    fillRot(r, T[lang()].rotChat);
   }
   async function markRead() {
     const c = chat.open, last = chat.msgs[chat.msgs.length - 1];
@@ -696,24 +857,46 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     try {
       if (!id && email) id = (await hubApi('conversations', { kind: 'dm', with: email })).id;
       const c = await hubApi(`c/${id}`);
-      chat.open = c; chat.msgs = c.messages || []; chat.pending = null; chat.view = 'chat';
+      chat.open = c; chat.msgs = c.messages || []; chat.pending = null; chat.view = 'chat'; chat.thread = null; chat.lastId = c.last_id || 0;
       renderConv();
       panel.querySelector('textarea')?.focus();
       markRead();
       schedule();
     } catch (e) { chat.failed = true; chat.open = null; renderList(); }
   }
-  function closeConv() { chat.open = null; chat.msgs = []; chat.pending = null; loadConvs().then(renderList); schedule(); }
+  function closeConv() {
+    if (chat.thread) { chat.thread = null; renderConv(true); return; } // from a thread back to the channel's threads
+    chat.open = null; chat.msgs = []; chat.pending = null; loadConvs().then(renderList); schedule();
+  }
+  async function openThread(rootId) {
+    if (!chat.open) return;
+    try {
+      const r = await hubApi(`c/${chat.open.id}/t/${rootId}`);
+      chat.thread = { root: r.root, replies: r.replies };
+      renderConv();
+      panel.querySelector('textarea')?.focus();
+    } catch (e) { toast(T[lang()].failed); }
+  }
+  // new messages: threads and replies alike; a reply counts on its thread, and shows when that thread is open
+  function takeMsgs(fresh) {
+    for (const m of fresh) {
+      chat.lastId = Math.max(chat.lastId || 0, m.id);
+      const has = (list) => list.some((x) => x.id === m.id);
+      if (!chat.open.threaded || !m.parent_id) { if (!has(chat.msgs)) chat.msgs.push(m); continue; }
+      const root = chat.msgs.find((x) => x.id === m.parent_id);
+      if (root && !(chat.thread && has(chat.thread.replies))) { root.reply_count = (root.reply_count || 0) + 1; }
+      if (chat.thread && chat.thread.root.id === m.parent_id && !has(chat.thread.replies)) chat.thread.replies.push(m);
+    }
+  }
   async function poll() {
     if (!andi.classList.contains('sb-on')) return;
     if (chat.open) {
-      const after = chat.msgs.length ? chat.msgs[chat.msgs.length - 1].id : 0;
       try {
-        const fresh = await hubApi(`c/${chat.open.id}/messages?after=${after}`);
+        const fresh = await hubApi(`c/${chat.open.id}/messages?after=${chat.lastId || 0}`);
         if (fresh.length && chat.open) {
           const box = panel.querySelector('.sb-msgs');
           const atEnd = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-          chat.msgs.push(...fresh);
+          takeMsgs(fresh);
           renderConv(true);
           const b2 = panel.querySelector('.sb-msgs');
           if (b2 && !atEnd) b2.scrollTop = b2.scrollHeight - (box.scrollHeight - box.scrollTop);
@@ -726,15 +909,45 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     clearInterval(chat.timer);
     if (andi.classList.contains('sb-on')) chat.timer = setInterval(poll, chat.open ? 4000 : 20000);
   }
+  // Commands in the panel: /bookmark and /task act on the open thread (or keep the conversation); the others, and
+  // /search, open the expanded chat, which has them all.
+  function panelCommand(text) {
+    const m = /^\/(\w+)\s*([\s\S]*)$/.exec(text);
+    if (!m) return false;
+    const name = m[1].toLowerCase(), args = m[2].trim();
+    const on = chat.thread?.root || null;
+    if (name === 'bookmark' || name === 'b') {
+      const c = chat.open;
+      const item = on ? messageItem(on, c) : { kind: 'link', app: 'hub', ref: 'chat-' + c.id, title: convTitle(c), subtitle: T[lang()].chat, url: `${HUB_URL}/#/~chat/${c.id}` };
+      hubApi('bookmarks', { item }).then(() => { toast(T[lang()].bookmarked); if (on) logAct(on, 'bookmark'); }, () => toast(T[lang()].failed));
+      return true;
+    }
+    if (name === 'task') { startPick('task', on || { body: args, author_name: chat.me?.name || '', id: 0, page: `${HUB_URL}/#/~chat/${chat.open.id}` }); return true; }
+    popout(chat.open.id, text, on?.id);
+    return true;
+  }
+  async function logAct(m, kind, data) {
+    try { const r = await hubApi(`m/${m.id}/activity`, { kind, data }); m.acts = r.acts; if (chat.open && chat.view === 'chat' && !chat.pick) renderConv(true); } catch (e) { /* done anyway */ }
+  }
   async function sendMsg(form) {
     const ta = form.querySelector('textarea');
     const body = ta.value.trim();
-    if ((!body && !chat.pending) || !chat.open) return;
+    if (!chat.open) return;
+    if (body.startsWith('/') && panelCommand(body)) { ta.value = ''; paintPanelRot(); return; }
+    if (!body && !chat.pending) return;
+    const ttlIn = panel.querySelector('.sb-ttl');
+    const title = ttlIn?.value.trim() || '';
+    if (ttlIn && !title) { ttlIn.classList.add('sb-need'); ttlIn.focus(); toast(T[lang()].needTitle); return; }
+    const msg = { body };
+    if (chat.pending) msg.item = chat.pending;
+    if (title) msg.title = title;
+    if (chat.thread) msg.parent_id = chat.thread.root.id;
     ta.disabled = true;
     try {
-      const m = await hubApi(`c/${chat.open.id}/messages`, chat.pending ? { body, item: chat.pending } : { body });
-      if (!chat.msgs.some((x) => x.id === m.id)) chat.msgs.push(m);
+      const m = await hubApi(`c/${chat.open.id}/messages`, msg);
+      takeMsgs([m]);
       ta.value = ''; chat.pending = null;
+      if (ttlIn) ttlIn.value = '';
       renderConv();
       panel.querySelector('textarea')?.focus();
     } catch (e) {
@@ -802,6 +1015,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     if (!it) return;
     if (pk.mode === 'attach') { chat.pending = it; endPick(); return; }
     openTaskForm(taskUrl(it.ref, pk.msg, chat.open));
+    if (pk.msg?.id) logAct(pk.msg, 'task', { project: it.title });
     endPick();
   }
   function attachFile() {
@@ -824,7 +1038,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     f.click();
   }
   async function bookmarkMsg(m) {
-    try { await hubApi('bookmarks', { item: messageItem(m, chat.open) }); toast(T[lang()].bookmarked); } catch (e) { toast(T[lang()].failed); }
+    try { await hubApi('bookmarks', { item: messageItem(m, chat.open) }); toast(T[lang()].bookmarked); logAct(m, 'bookmark'); } catch (e) { toast(T[lang()].failed); }
   }
   async function renderBookmarks() {
     const t = T[lang()];
@@ -925,11 +1139,14 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
       if (unmark) { hubApi(`bookmarks/${unmark.dataset.unmark}/delete`, {}).then(renderBookmarks).catch(() => {}); return; }
       const mact = e.target.closest('[data-mact]');
       if (mact) {
-        const m = chat.msgs.find((x) => x.id === Number(mact.dataset.m));
+        const id = Number(mact.dataset.m);
+        const m = chat.msgs.find((x) => x.id === id) || (chat.thread && (chat.thread.root.id === id ? chat.thread.root : chat.thread.replies.find((x) => x.id === id)));
         if (m && mact.dataset.mact === 'mark') bookmarkMsg(m);
         if (m && mact.dataset.mact === 'task') startPick('task', m);
         return;
       }
+      const thr = e.target.closest('[data-thread]');
+      if (thr) return openThread(Number(thr.dataset.thread));
       const prow = e.target.closest('[data-pi]');
       if (prow) return choosePick(Number(prow.dataset.pi));
       const act = e.target.closest('[data-act]')?.dataset.act;
@@ -954,6 +1171,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
         if (e.key === 'Enter') { e.preventDefault(); choosePick(0); }
         if (e.key === 'Escape') { e.stopPropagation(); endPick(); }
       }
+      if (e.target.classList?.contains('sb-ttl') && e.key === 'Enter') { e.preventDefault(); panel.querySelector('textarea')?.focus(); }
       if (e.target.tagName === 'TEXTAREA') {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(e.target.form); }
         if (e.key === 'Escape') { e.stopPropagation(); closeConv(); }
@@ -967,7 +1185,9 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
         pickTimer = setTimeout(loadPick, 200);
         return;
       }
+      if (e.target.classList.contains('sb-ttl')) { e.target.classList.remove('sb-need'); return; }
       if (e.target.tagName !== 'TEXTAREA') return;
+      paintPanelRot();
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
     });
@@ -997,7 +1217,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     if (me?.dataset.andi === '0') return;
     andi = document.createElement('div');
     andi.className = 'sb-andi';
-    andi.innerHTML = `<div class="sb-bub"><ul class="sb-sug" role="listbox" hidden></ul><div class="sb-bub-box"><span class="sb-bub-to" hidden></span><input class="sb-bub-in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send"></div></div>`
+    andi.innerHTML = `<div class="sb-bub"><ul class="sb-sug" role="listbox" hidden></ul><div class="sb-bub-box"><span class="sb-bub-to" hidden></span><span class="sb-tw"><input class="sb-bub-in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="send">${rotHtml('')}</span></div></div>`
       + `<button type="button" class="sb-andi-btn" aria-expanded="false">${ANDI}</button>`;
     document.body.appendChild(andi);
     mountPanel();
@@ -1006,11 +1226,13 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi{display:none}
     const paintBtn = () => { btn.title = T[lang()].andi; btn.setAttribute('aria-label', T[lang()].andi); input.setAttribute('aria-label', input.placeholder); };
     btn.addEventListener('click', () => setOpen(!andi.classList.contains('sb-on')));
     input.addEventListener('focus', () => andi.classList.add('sb-on'));
-    input.addEventListener('input', () => { sel = 0; suggest(); });
+    input.addEventListener('input', () => { sel = 0; paintBubRot(); suggest(); });
+    setInterval(() => { if (!document.hidden) rollHints(); }, 3200);
     input.addEventListener('keydown', (e) => {
       if (!sug.hidden && shown.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : shown.length - 1)) % shown.length; suggest(); return;
       }
+      if (e.key === 'Enter' && /^\/\w+\s/.test(input.value) && shown[0]?.kind !== 'result') { e.preventDefault(); submit(); return; }
       if ((e.key === 'Enter' || e.key === 'Tab') && !sug.hidden && shown.length) { e.preventDefault(); pick(sel); return; }
       if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
       if (e.key === 'Backspace' && !input.value && target) { target = null; paintTarget(); return; }
