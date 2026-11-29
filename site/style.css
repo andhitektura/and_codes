@@ -1006,3 +1006,12 @@ a.st-bad, .row.st-bad a { color: var(--dim) !important; }
   .topbar .sb-brand svg { height: 18px; }
   .topbar .top-left, .topbar .top-right { gap: 1.5mm; }
 }
+
+/* ───────────── studio bar: search and tools live with ANDi ───────────── */
+/* studio-bar.js sets html.sb-search when ANDi's bubble searches this app, and html.sb-tools when Links, Pinned and Tree
+   open above ANDi. Then the top search bar and the side column (and its drawer button) step aside. */
+html.sb-search .search-wrap { display: none !important; }
+html.sb-tools #right, html.sb-tools #toggle-right { display: none !important; }
+@media (min-width: 861px) {
+  html.sb-tools .app, html.sb-tools body.right-folded .app { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+}
