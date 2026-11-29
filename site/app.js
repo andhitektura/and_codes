@@ -531,11 +531,12 @@ function setRailMode(mode) {
   void shown.offsetWidth;
   shown.classList.add('view-in');
   $('#left').scrollTop = 0;
-  if (detail) markTocCurrent(); else markRail();
+  if (detail) markTocCurrent(); else { markRail(); line.refresh(); }
 }
 /** Follows the page: an act, or a page with headings, shows its outline; anything else shows the themes. */
 function syncMenu(n, data) {
-  const owner = n ? (n.act >= 0 ? ownerOfAct(n.act) : ownerOfNote(n, data)) : null;
+  // a theme's overview keeps the line, its acts hanging from it; an act, or another page with headings, shows its outline
+  const owner = n && n.kind !== 'moc' ? (n.act >= 0 ? ownerOfAct(n.act) : ownerOfNote(n, data)) : null;
   if (!owner) { detailKey = null; detailOwner = null; setRailMode('themes'); return; }
   // pressing back keeps the themes showing while you read on in the same act
   if (owner.key !== detailKey) { renderDetail(owner); setRailMode('detail'); }
@@ -579,12 +580,7 @@ $('#act-tools').addEventListener('click', (e) => {
   const b = e.target.closest('[data-open]');
   if (b) $$('#otree li.has-kids').forEach((li) => li.classList.toggle('collapsed', b.dataset.open !== '1'));
 });
-$('#back-btn').addEventListener('click', () => {
-  const t = themeOf(current.i != null ? N[current.i] : null);
-  const el = t && $(`#themes .theme[data-theme="${CSS.escape(t.dir)}"]`);
-  if (el) setThemeOpen(el, true);
-  setRailMode('themes');
-});
+$('#back-btn').addEventListener('click', () => setRailMode('themes'));
 
 // ---------- the right panels: stacked, and the one you point at opens ----------
 
@@ -1023,18 +1019,6 @@ function themeOf(n) {
 const ACT_STATUS = { важечки: 'st-ok', 'за проверка': 'st-warn', 'престанал да важи': 'st-bad' };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-function actCard(ai) {
-  const a = acts[ai];
-  const [pre, ...rest] = a.c.split('-');
-  const num = rest.join('-');
-  const text = a.u.length ? plural(a.u.length, 'член', 'членови') : 'консолидиран текст';
-  return `<li class="pt" data-act-i="${ai}"><a href="${hrefOf(a.m)}" title="${esc(a.c)} ${esc(a.t)}">
-    <span class="pt-frame">${num ? `<small>${esc(pre)}</small>${esc(num)}` : esc(a.c)}</span>
-    <span class="pt-card"><span class="pt-dot ${ACT_STATUS[a.s] || ''}" title="${esc(a.s)}"></span>
-      <span class="pt-title">${esc(a.t)}</span><span class="pt-text">${esc(text)}</span><span class="pt-here"></span></span>
-  </a></li>`;
-}
-
 let railCountry = countries[0];
 
 // The notes outside the themes. site.config.json → rootNotes names them and sorts them into
@@ -1052,66 +1036,48 @@ function rootNotesOf(country) {
   const rest = N.filter((n) => n.dir === country && !named.has(n.i)).sort((a, b) => naturally(a.base, b.base)).map((n) => ({ i: n.i, label: n.label }));
   return { start: [...cfg, ...rest].map((r, k) => ({ ...r, accent: START_ACCENTS[k % START_ACCENTS.length] })) };
 }
+// The menu is the studio's line (studio-line.js, as on andhitektura.com): "Почни тука" and the themes are its groups;
+// the open theme rises to the top with its overview and its acts (laws and bylaws apart) hanging from the line.
+const line = window.studioLine.mount($('#line'), { home: '#/', homeLabel: 'Почетна' });
+line.top.innerHTML = '<div class="countries" id="countries"></div>';
 function renderRail() {
   $('#countries').innerHTML = countries.map((c) => `<a class="country${c === railCountry ? ' is-active' : ''}" href="#/" data-country="${esc(c)}">${esc(c)}</a>`).join('');
   const { start } = rootNotesOf(railCountry);
-  $('#rail-start').innerHTML = start.length ? `<p class="rail-label">Почни тука</p>
-    <ul class="act-list start-list">${start.map((r) => `<li class="pt" data-root-i="${r.i}" style="--accent:${r.accent}"><a href="${hrefOf(r.i)}">
-      <span class="pt-frame pt-icon">${ROOT_ICONS[r.icon] || ROOT_ICONS.note}</span>
-      <span class="pt-card"><span class="pt-title">${esc(r.label)}</span>${r.text ? `<span class="pt-text">${esc(r.text)}</span>` : ''}</span>
-    </a></li>`).join('')}</ul>` : '';
-  $('#themes').innerHTML = themes.filter((t) => t.country === railCountry).map((t) => `
-    <li class="theme" data-theme="${esc(t.dir)}" style="--accent:${t.accent}">
-      <button class="th-head" type="button" data-theme-head="${esc(t.dir)}" aria-expanded="false">
-        <span class="th-num">${esc(t.num)}</span><span class="th-dot"></span><span class="th-name">${esc(t.name)}</span><span class="th-chev" aria-hidden="true"></span>
-      </button>
-      <div class="th-body">
-        ${t.moc != null ? `<a class="th-overview" href="${hrefOf(t.moc)}" data-i="${t.moc}">Преглед на темата</a>` : ''}${[...t.groups.entries()].map(([g, list]) => `
-        ${g ? `<p class="grp-label">${esc(g)}</p>` : ''}
-        <ul class="act-list">${list.map(actCard).join('')}</ul>`).join('')}
-      </div>
-    </li>`).join('');
+  const groups = [];
+  if (start.length) groups.push({ id: 'start', label: 'Почни тука', icon: ROOT_ICONS.info, accent: 'var(--ink)', items: start.map((r) => ({ id: `n${r.i}`, label: r.label, href: hrefOf(r.i), title: r.text || r.label })) });
+  for (const t of themes.filter((x) => x.country === railCountry)) {
+    const items = [];
+    if (t.moc != null) items.push({ id: `n${t.moc}`, label: 'Преглед на темата', href: hrefOf(t.moc) });
+    for (const [g, list] of t.groups) {
+      if (g) items.push({ head: g });
+      for (const ai of list) {
+        const a = acts[ai];
+        items.push({ id: `a${ai}`, tag: a.c, label: a.t, href: hrefOf(a.m), title: `${a.c} ${a.t}`, cls: ACT_STATUS[a.s] || '' });
+      }
+    }
+    groups.push({ id: t.dir, num: t.num, label: t.name, accent: t.accent, href: t.moc != null ? hrefOf(t.moc) : undefined, title: `${t.num} ${t.name}`, items });
+  }
+  line.setGroups(groups);
 }
 
-function setThemeOpen(el, open) {
-  el.classList.toggle('is-open', open);
-  $('.th-head', el).setAttribute('aria-expanded', open);
-}
-let autoOpened = null; // the theme last opened by navigation; closing it by hand keeps it closed while reading in it
-
-/** Marks the current note's theme, opens it once on arrival, lights up its act and names the член next to the card. */
+/** Opens the current note's theme on the line and marks the act (or the start note, or the overview) with the +. */
 function markRail() {
   const n = current.i != null ? N[current.i] : null;
   const t = themeOf(n);
   if (t && t.country !== railCountry) { railCountry = t.country; renderRail(); }
   document.documentElement.style.setProperty('--accent', t ? t.accent : 'var(--ink)');
-  for (const el of $$('#themes .theme')) el.classList.toggle('is-active', !!t && el.dataset.theme === t.dir);
-  if (t && autoOpened !== t.dir) {
-    autoOpened = t.dir;
-    const el = $(`#themes .theme[data-theme="${CSS.escape(t.dir)}"]`);
-    if (el) { setThemeOpen(el, true); $('.th-head', el).scrollIntoView({ block: 'nearest' }); }
-  }
-  for (const el of $$('#themes .th-overview')) el.classList.toggle('is-current', n != null && Number(el.dataset.i) === n.i);
-  for (const el of $$('#themes .pt.is-current')) { el.classList.remove('is-current'); $('.pt-here', el).textContent = ''; }
-  for (const el of $$('#rail-start .pt')) el.classList.toggle('is-current', n != null && Number(el.dataset.rootI) === n.i);
-  if (!n || n.act < 0) return;
-  const card = $(`#themes .pt[data-act-i="${n.act}"]`);
-  if (!card) return;
-  card.classList.add('is-current');
-  if (n.kind !== 'master') $('.pt-here', card).textContent = n.label;
-  card.scrollIntoView({ block: 'nearest' });
+  if (!n) { line.set({ active: null, current: null }); return; }
+  if (!t) { line.set({ active: n.dir === railCountry ? 'start' : null, current: `n${n.i}` }); return; }
+  line.set({ active: t.dir, current: n.act >= 0 ? `a${n.act}` : n.i === t.moc ? `n${n.i}` : null });
 }
 
-$('#themes').addEventListener('click', (e) => {
-  // A theme's name opens and closes its list of acts; its overview page is the first entry inside.
-  const head = e.target.closest('[data-theme-head]');
-  if (head) { setThemeOpen(head.parentElement, !head.parentElement.classList.contains('is-open')); return; }
+$('#line').addEventListener('click', (e) => {
   // Choosing an act turns the menu into its outline.
-  const card = e.target.closest('.pt[data-act-i] a');
-  if (card) {
+  const it = e.target.closest('a[data-sl-item^="a"]');
+  if (it) {
     keepMenu = true;
     setTimeout(() => { keepMenu = false; }, 800);
-    renderDetail(ownerOfAct(Number(card.closest('.pt').dataset.actI)));
+    renderDetail(ownerOfAct(Number(it.dataset.slItem.slice(1))));
     setRailMode('detail');
   }
 });
@@ -1120,7 +1086,6 @@ $('#countries').addEventListener('click', (e) => {
   if (!c || c.dataset.country === railCountry) return;
   e.preventDefault();
   railCountry = c.dataset.country;
-  autoOpened = null;
   renderRail();
   markRail();
 });
