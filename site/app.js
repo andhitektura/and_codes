@@ -753,6 +753,7 @@ function setTreeRoot(k) {
   treeRoot = String(k);
   session.set('treeRoot', toStored(treeRoot));
   renderTree();
+  if (window.studioBar?.showUtility?.('tree')) { openPanel('tree'); return; }
   openPanel('tree');
   document.body.classList.add('show-right');
 }
@@ -1280,7 +1281,7 @@ document.addEventListener('click', async (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.documentElement.classList.contains('sb-search')) { e.preventDefault(); searchInput.focus(); searchInput.select(); }
   if (e.key === 'Escape') closePopovers(0);
 });
 
@@ -1314,25 +1315,22 @@ route();
 function hookStudioBar() {
   if (!window.studioBar) return;
   window.studioBar.onLang(() => document.getElementById('lang-btn')?.click());
-  window.studioBar.onSearch((q) => {
-    const box = document.getElementById('search');
-    if (!box) return;
-    box.value = q;
-    box.focus();
-    box.dispatchEvent(new Event('input', { bubbles: true }));
+  // ANDi's bubble is the search now (the top search bar is hidden while it is there): the same Pagefind index,
+  // the archive left out as in the search's default.
+  window.studioBar.onSearch(async (q) => {
+    await ensureSearch();
+    const search = await pf.search(q, { filters: { 'вид': { none: ['архива'] } } });
+    const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+    return top.map((r) => ({ title: r.meta.title, sub: r.meta.act || String(r.excerpt || '').replace(/<[^>]+>/g, ''), href: resultHash(r) }));
   });
-  // The side panels (Links, Pinned, Tree) as buttons between ANDi's chat and ANDi: a click shows that panel.
-  const openTool = (name) => {
-    if (document.body.classList.contains('right-folded') && typeof setFold === 'function') setFold(false);
-    const drawer = document.getElementById('toggle-right');
-    if (drawer && drawer.offsetParent !== null) document.body.classList.add('show-right');
-    openPanel(name);
-  };
+  // The side panels (Links, Pinned, Tree) as buttons between ANDi's chat and ANDi: a click opens that panel in the
+  // chat's place above ANDi (its contents move there while open), and the side column is hidden (html.sb-tools).
   window.studioBar.setUtilities?.([...document.querySelectorAll('#right .panel[data-panel]')].map((p) => ({
     id: p.dataset.panel,
     label: () => p.querySelector('.pn-title')?.textContent || p.dataset.panel,
     accent: getComputedStyle(p).getPropertyValue('--accent').trim() || '#e1e1e1',
-    onClick: () => openTool(p.dataset.panel),
+    el: () => p.querySelector('.pn-body') || document.getElementById(p.dataset.panel),
+    onShow: () => openPanel(p.dataset.panel),
   })));
 }
 if (window.studioBar) hookStudioBar(); else document.addEventListener('DOMContentLoaded', hookStudioBar);
