@@ -88,6 +88,12 @@
       file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message.',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
+      tf: { title: 'New task', name: 'Title', project: 'Project', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
+        phase: 'Phase', noPhase: 'No phase', status: 'Status', priority: 'Priority', start: 'Start', due: 'Due', notes: 'Notes',
+        statuses: { todo: 'To do', doing: 'In progress', review: 'In review', done: 'Done' }, priorities: ['Low', 'Normal', 'High'],
+        create: 'Create', cancel: 'Cancel', openFull: 'Open in projects', loading: 'Loading the projects…', made: 'Task made in', open: 'Open',
+        noReach: 'Projects can’t be reached from here just now.', needTitle: 'Give the task a title.', needProject: 'Pick a project.',
+        errors: { only_leads_assign: 'Only the project’s leads can give a task to someone else.', not_a_member: 'That person isn’t on the project.', forbidden: 'You can’t make tasks in that project.', signed_out: 'Sign in to projects first.' } },
       fromChat: 'From the chat', nothingFound: 'Nothing found', results: 'Results', searching: 'Searching…',
       titleReq: 'Thread title (needed)', needTitle: 'A new thread needs a title', replyThread: 'Reply in the thread', threads: 'Threads',
       replies: (n) => (n === 1 ? '1 reply' : `${n} replies`), noReplies: 'Reply', noThreads: 'No threads yet. Give the first one a title.',
@@ -112,6 +118,12 @@
       file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
       bookmark: 'Обележи', bookmarked: 'Обележано', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката.',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
+      tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
+        phase: 'Фаза', noPhase: 'Без фаза', status: 'Статус', priority: 'Приоритет', start: 'Почеток', due: 'Рок', notes: 'Белешки',
+        statuses: { todo: 'За работа', doing: 'Во тек', review: 'На преглед', done: 'Готово' }, priorities: ['Низок', 'Нормален', 'Висок'],
+        create: 'Направи', cancel: 'Откажи', openFull: 'Отвори во projects', loading: 'Се вчитуваат проектите…', made: 'Задачата е направена во', open: 'Отвори',
+        noReach: 'Проектите засега не се достапни од тука.', needTitle: 'Дај ѝ наслов на задачата.', needProject: 'Избери проект.',
+        errors: { only_leads_assign: 'Само водачите на проектот можат да доделат задача некому друг.', not_a_member: 'Таа личност не е на проектот.', forbidden: 'Не можеш да правиш задачи во тој проект.', signed_out: 'Прво најави се во projects.' } },
       fromChat: 'Од разговорот', nothingFound: 'Ништо не е најдено', results: 'Резултати', searching: 'Се бара…',
       titleReq: 'Наслов на темата (задолжителен)', needTitle: 'Новата тема бара наслов', replyThread: 'Одговори во темата', threads: 'Теми',
       replies: (n) => (n === 1 ? '1 одговор' : `${n} одговори`), noReplies: 'Одговори', noThreads: 'Уште нема теми. Дај ѝ наслов на првата.',
@@ -356,6 +368,27 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-util:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
 @media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
 @media print{.sb-andi,.sb-side,.sb-tbar,.sb-keys{display:none}}
+.sb-bub.sb-tmode .sb-bub-box,.sb-bub.sb-tmode .sb-sug{display:none}
+.sb-tf{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;max-height:calc(100vh - 140px);overflow:auto;padding:12px 14px;background:#e1e1e1;color:#232323;border-radius:14px 14px 2px 14px;box-shadow:0 6px 22px rgb(0 0 0 / .35);font-size:13px;line-height:1.3;text-align:left}
+.sb-tf[hidden]{display:none}
+.sb-tf-h{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.sb-tf-h::before{content:'';width:10px;height:10px;border-radius:3px;background:#f0c84b;flex:none}
+.sb-tf label{display:grid;gap:3px;min-width:0;color:#555;font-size:12px}
+.sb-tf .sb-tf-w{grid-column:1/-1}
+.sb-tf :is(input,select,textarea){all:revert;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:6px 8px;border:1.5px solid #aaa;border-radius:8px;background:#fff;color:#232323;font:inherit;font-size:13px}
+.sb-tf textarea{resize:vertical;min-height:58px;max-height:200px}
+.sb-tf input.sb-tf-title{font-size:15px;font-weight:700}
+.sb-tf :is(input,select,textarea):focus{outline:2px solid #f0c84b;outline-offset:0;border-color:#232323}
+.sb-tf .sb-need{border-color:#e14b4b}
+.sb-tf-msg{grid-column:1/-1;margin:0;color:#b02a2a;font-size:12px}
+.sb-tf-msg:empty{display:none}
+.sb-tf-b{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+.sb-tf-b button{all:unset;box-sizing:border-box;padding:7px 14px;border-radius:999px;border:1.5px solid #232323;font-size:13px;font-weight:700;cursor:pointer}
+.sb-tf-b button:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
+.sb-tf-b [data-tf="create"]{background:#232323;color:#e1e1e1;margin-left:auto}
+.sb-tf-b [data-tf="create"][disabled]{opacity:.5;cursor:default}
+.sb-tf-b [data-tf="full"]{border-color:transparent;text-decoration:underline;padding-left:2px;padding-right:2px;font-weight:400}
+
 .sb-keys{position:fixed;z-index:1001;right:max(16px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);box-sizing:border-box;width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 120px);overflow:auto;padding:12px 14px;background:#1c1c1c;color:#e1e1e1;border:2px solid #555;border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-family:inherit;font-size:14px;line-height:1.35;text-align:left}
 .sb-keys[hidden]{display:none}
 .sb-keys b{display:block;font-size:15px;margin-bottom:2px}
@@ -603,8 +636,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (name === 'help' || !chatHere()) { note(t.cmds.map(([c, d]) => `<b>${esc(c)}</b> ${esc(d)}`).join(' · ')); return true; }
     if (name === 'task') {
       input.value = ''; paintBubRot();
-      setOpen(true); chat.open = null; chat.view = 'chat';
-      startPick('task', { body: args || document.title, author_name: chat.me?.name || '', conv_id: 0, id: 0, page: location.href });
+      openTaskBox({ body: args || document.title, author_name: chat.me?.name || '', conv_id: 0, id: 0, page: location.href });
       return true;
     }
     if (name === 'bookmark' || name === 'b') {
@@ -746,6 +778,147 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (!m.id) return `https://projects.andhitektura.com/#/p/${projectId}/board?newtask=${encodeURIComponent(title)}&notes=${encodeURIComponent(m.page || '')}`;
     const notes = `${m.body || ''}${m.item ? `\n\n${m.item.title}: ${m.item.url}` : ''}\n\n${T[lang()].fromChat} (${m.author_name}${conv ? ', ' + convTitle(conv) : ''}): ${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`.trim();
     return `https://projects.andhitektura.com/#/p/${projectId}/board?newtask=${encodeURIComponent(title)}&notes=${encodeURIComponent(notes.slice(0, 3800))}`;
+  }
+  // ---------- the task form in ANDi's box ----------
+  // /task, or the task button on a message: ANDi's box grows into the projects app's new-task form (project, title,
+  // who, phase, status, priority, dates, notes) and makes the task with the projects API. The hub and atlas call it
+  // across the site with the person's own projects cookie (projects lets only them, and only this). If projects can't
+  // be reached, "Open in projects" carries what was typed to the app's own form.
+  const PROJ = current === 'projects' ? '' : 'https://projects.andhitektura.com';
+  const projApi = async (path, data) => {
+    const opt = { credentials: PROJ ? 'include' : 'same-origin' };
+    if (data) Object.assign(opt, { method: 'POST', headers: { 'Content-Type': PROJ ? 'text/plain;charset=UTF-8' : 'application/json' }, body: JSON.stringify(data) });
+    const r = await fetch(`${PROJ}/api/${path}`, opt);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.error || String(r.status)); e.code = j.error || (r.status === 403 ? 'forbidden' : ''); throw e; }
+    return j;
+  };
+  let tf = null; // { el, msg, conv, project: { id, members, phases, my_role } }
+  let projMe = null; // the signed-in person in projects (their id there)
+  function taskTitleOf(m) {
+    const first = String(m.title || m.body || m.item?.title || '').split('\n').find((x) => x.trim()) || '';
+    return first.replace(/[*_`~>#]/g, '').trim().slice(0, 120);
+  }
+  function taskNotesOf(m, conv) {
+    if (!m.id) return m.page && m.body !== m.page ? m.page : '';
+    return `${m.body || ''}${m.item ? `\n\n${m.item.title}: ${m.item.url}` : ''}\n\n${T[lang()].fromChat} (${m.author_name}${conv ? ', ' + convTitle(conv) : ''}): ${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`.trim().slice(0, 7900);
+  }
+  async function openTaskBox(msg, conv) {
+    if (!andi) return;
+    closeTaskBox();
+    const t = T[lang()].tf;
+    const el = document.createElement('form');
+    el.className = 'sb-tf';
+    el.noValidate = true;
+    el.setAttribute('aria-label', t.title);
+    const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(l)}</option>`;
+    el.innerHTML = `<div class="sb-tf-h">${esc(t.title)}</div>`
+      + `<label class="sb-tf-w">${esc(t.name)}<input class="sb-tf-title" name="title" maxlength="300" value="${esc(taskTitleOf(msg))}"></label>`
+      + `<label class="sb-tf-w">${esc(t.project)}<select name="project"><option value="">${esc(t.loading)}</option></select></label>`
+      + `<label>${esc(t.assignee)}<select name="assignee_id" disabled></select></label>`
+      + `<label>${esc(t.phase)}<select name="phase_id" disabled></select></label>`
+      + `<label>${esc(t.status)}<select name="status">${Object.entries(t.statuses).map(([k, l]) => opt(k, l, k === 'todo')).join('')}</select></label>`
+      + `<label>${esc(t.priority)}<select name="priority">${t.priorities.map((l, i) => opt(i, l, i === 1)).join('')}</select></label>`
+      + `<label>${esc(t.start)}<input type="date" name="start_date"></label>`
+      + `<label>${esc(t.due)}<input type="date" name="due_date"></label>`
+      + `<label class="sb-tf-w">${esc(t.notes)}<textarea name="notes" rows="3" maxlength="8000">${esc(taskNotesOf(msg, conv))}</textarea></label>`
+      + `<p class="sb-tf-msg" role="alert"></p>`
+      + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="button" data-tf="full">${esc(t.openFull)}</button><button type="submit" data-tf="create">${esc(t.create)}</button></div>`;
+    bub.prepend(el);
+    bub.classList.add('sb-tmode');
+    tf = { el, msg, conv, project: null };
+    setOpen(true, true);
+    el.querySelector('.sb-tf-title').focus();
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tf]')?.dataset.tf;
+      if (b === 'cancel') { closeTaskBox(); input.focus(); }
+      if (b === 'full') taskToFullForm();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTaskBox(); input.focus(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); el.requestSubmit(); }
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); // Enter in a field doesn't send half a task
+    });
+    el.addEventListener('change', (e) => {
+      e.target.classList.remove('sb-need');
+      if (e.target.name === 'project') loadTaskProject(Number(e.target.value) || 0);
+    });
+    el.addEventListener('submit', (e) => { e.preventDefault(); createTask(); });
+    try {
+      if (!projMe) projMe = (await projApi('me')).me || {};
+      const { projects } = await projApi('projects');
+      if (tf?.el !== el) return;
+      const list = projects.filter((p) => p.status !== 'archived' && p.my_role !== 'viewer' && p.my_role !== 'collaborator');
+      const sel = el.querySelector('[name="project"]');
+      const here = (/#\/p\/(\d+)/.exec(PROJ === '' ? location.hash : '') || [])[1];
+      sel.innerHTML = opt('', t.pickProject) + list.map((p) => opt(p.id, [p.code, p.name].filter(Boolean).join(' · '), String(p.id) === here)).join('');
+      if (list.length === 1 || here) { if (list.length === 1) sel.value = String(list[0].id); loadTaskProject(Number(sel.value) || 0); }
+    } catch (e) {
+      if (tf?.el !== el) return;
+      el.querySelector('[name="project"]').innerHTML = opt('', '—');
+      taskMsg(t.errors[e.code] || t.noReach);
+    }
+  }
+  async function loadTaskProject(id) {
+    if (!tf) return;
+    const el = tf.el, t = T[lang()].tf;
+    const who = el.querySelector('[name="assignee_id"]'), ph = el.querySelector('[name="phase_id"]');
+    tf.project = null;
+    who.disabled = ph.disabled = true;
+    who.innerHTML = ''; ph.innerHTML = '';
+    if (!id) return;
+    try {
+      const p = await projApi(`projects/${id}`);
+      if (!tf || tf.el !== el || Number(el.querySelector('[name="project"]').value) !== id) return;
+      tf.project = { id, ...p };
+      const meId = projMe?.id;
+      const canAssign = p.my_role === 'admin' || p.my_role === 'lead' || !!projMe?.is_admin;
+      const people = (p.members || []).filter((x) => x.role !== 'viewer' && (canAssign || x.id === meId));
+      who.innerHTML = `<option value="">${esc(t.nobody)}</option>` + people.map((x) => `<option value="${x.id}"${x.id === meId ? ' selected' : ''}>${esc(x.name || x.email || '?')}${x.id === meId ? ' ' + esc(t.me) : ''}</option>`).join('');
+      ph.innerHTML = `<option value="">${esc(t.noPhase)}</option>` + (p.phases || []).map((x) => `<option value="${x.id}">${esc((lang() === 'mk' ? x.name_mk : x.name_en) || x.name_mk || x.name_en || '')}</option>`).join('');
+      who.disabled = ph.disabled = false;
+      taskMsg('');
+    } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
+  }
+  function taskMsg(text) { if (tf) tf.el.querySelector('.sb-tf-msg').textContent = text; }
+  function taskFields() {
+    const f = new FormData(tf.el), v = (k) => String(f.get(k) || '').trim();
+    return { project: Number(v('project')) || 0, title: v('title'), notes: v('notes'), status: v('status') || 'todo', priority: Number(v('priority') || 1),
+      assignee_id: Number(v('assignee_id')) || null, phase_id: Number(v('phase_id')) || null, start_date: v('start_date') || null, due_date: v('due_date') || null };
+  }
+  async function createTask() {
+    if (!tf) return;
+    const t = T[lang()].tf, el = tf.el, x = taskFields();
+    if (!x.title) { el.querySelector('[name="title"]').classList.add('sb-need'); taskMsg(t.needTitle); return; }
+    if (!x.project) { el.querySelector('[name="project"]').classList.add('sb-need'); taskMsg(t.needProject); return; }
+    const btn = el.querySelector('[data-tf="create"]');
+    btn.disabled = true;
+    const { project, ...body } = x;
+    try {
+      const made = await projApi(`projects/${project}/tasks`, body);
+      const name = el.querySelector('[name="project"]').selectedOptions[0]?.textContent || '';
+      if (tf.msg?.id) logAct(tf.msg, 'task', { project: name });
+      closeTaskBox();
+      const url = `https://projects.andhitektura.com/#/p/${project}/board?task=${made.id || made.task?.id || ''}`;
+      note(`${esc(t.made)} <b>${esc(name)}</b> · <a href="${esc(url)}"${PROJ ? ' target="_blank" rel="noopener"' : ''}>${esc(t.open)}</a>`);
+      if (!PROJ) window.dispatchEvent(new CustomEvent('studio:task', { detail: { project, task: made } }));
+    } catch (e) {
+      btn.disabled = false;
+      taskMsg(t.errors[e.code] || `${t.noReach} (${e.message})`);
+    }
+  }
+  function taskToFullForm() {
+    if (!tf) return;
+    const x = taskFields();
+    if (!x.project) { tf.el.querySelector('[name="project"]').classList.add('sb-need'); taskMsg(T[lang()].tf.needProject); return; }
+    openTaskForm(`https://projects.andhitektura.com/#/p/${x.project}/board?newtask=${encodeURIComponent(x.title)}&notes=${encodeURIComponent(x.notes.slice(0, 3800))}`);
+    closeTaskBox();
+  }
+  function closeTaskBox() {
+    if (!tf) return;
+    tf.el.remove();
+    tf = null;
+    bub.classList.remove('sb-tmode');
   }
   function openTaskForm(url) {
     if (current === 'projects' && location.hostname === 'projects.andhitektura.com') location.href = url;
@@ -985,7 +1158,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       hubApi('bookmarks', { item }).then(() => { toast(T[lang()].bookmarked); if (on) logAct(on, 'bookmark'); }, () => toast(T[lang()].failed));
       return true;
     }
-    if (name === 'task') { startPick('task', on || { body: args, author_name: chat.me?.name || '', id: 0, page: `${HUB_URL}/#/~chat/${chat.open.id}` }); return true; }
+    if (name === 'task') { openTaskBox(on || { body: args, author_name: chat.me?.name || '', id: 0, page: `${HUB_URL}/#/~chat/${chat.open.id}` }); return true; }
     popout(chat.open.id, text, on?.id);
     return true;
   }
@@ -1309,7 +1482,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
         const id = Number(mact.dataset.m);
         const m = chat.msgs.find((x) => x.id === id) || (chat.thread && (chat.thread.root.id === id ? chat.thread.root : chat.thread.replies.find((x) => x.id === id)));
         if (m && mact.dataset.mact === 'mark') bookmarkMsg(m);
-        if (m && mact.dataset.mact === 'task') startPick('task', m);
+        if (m && mact.dataset.mact === 'task') openTaskBox(m, chat.open);
         return;
       }
       const thr = e.target.closest('[data-thread]');
@@ -1406,7 +1579,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     sug.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(Number(li.dataset.i)); } });
     toChip.addEventListener('click', () => { target = null; paintTarget(); input.focus(); });
     document.addEventListener('click', (e) => {
-      if (!andi.contains(e.target) && !sideCur && e.target.isConnected && !dlg?.open && andi.classList.contains('sb-on') && !input.value && !target && !panel.querySelector('textarea')?.value) setOpen(false);
+      if (!andi.contains(e.target) && !sideCur && !tf && e.target.isConnected && !dlg?.open && andi.classList.contains('sb-on') && !input.value && !target && !panel.querySelector('textarea')?.value) setOpen(false);
     });
     // Ctrl/Cmd+K: ANDi's search
     document.addEventListener('keydown', (e) => {
