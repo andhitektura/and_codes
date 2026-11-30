@@ -90,7 +90,9 @@
       replies: (n) => (n === 1 ? '1 reply' : `${n} replies`), noReplies: 'Reply', noThreads: 'No threads yet. Give the first one a title.',
       unknown: (c) => `No command ${c}`, pageMark: 'Page', orTry: 'or try',
       acts: { task: 'made a task', bookmark: 'bookmarked it', forward: 'forwarded it', share: 'shared a link' },
-      cmds: [['/s', 'search this site'], ['/task', 'make a task'], ['/bookmark', 'bookmark this page'], ['@', 'write to someone or a channel']],
+      cmds: [['/s', 'search this site'], ['/task', 'make a task'], ['/bookmark', 'bookmark this page'], ['@', 'write to someone or a channel'], ['?', 'keyboard shortcuts (outside a text box)']],
+      keysTitle: 'Keyboard shortcuts', keysNote: 'Outside a text box.',
+      keys: [['A', 'open or close ANDi and the panel'], ['C', 'chat', 'chat'], ['B', 'bookmarks', 'bookmarks'], ['L', 'links', 'links'], ['P', 'pinned', 'pins'], ['T', 'tree', 'tree'], ['[  ]', 'previous / next tab'], ['/', 'write to ANDi'], ['Ctrl K', 'search'], ['Esc', 'close'], ['?', 'this list']],
       rot: ['<b>/s</b> to search this site', '<b>@</b> to write to someone', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep this page'],
       rotChat: ['<b>/s</b> to search the chat', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep it', '<b>@</b> to ping someone'],
       kinds: { task: 'task', project: 'project', file: 'file', note: 'note', message: 'message', announcement: 'announcement', topic: 'topic', link: 'link', 'model-element': 'model' } },
@@ -112,7 +114,9 @@
       replies: (n) => (n === 1 ? '1 одговор' : `${n} одговори`), noReplies: 'Одговори', noThreads: 'Уште нема теми. Дај ѝ наслов на првата.',
       unknown: (c) => `Нема команда ${c}`, pageMark: 'Страница', orTry: 'или пробај',
       acts: { task: 'направи задача', bookmark: 'ја обележа', forward: 'ја препрати', share: 'сподели линк' },
-      cmds: [['/s', 'барај на сајтот'], ['/task', 'нова задача'], ['/bookmark', 'обележи ја страницата'], ['@', 'напиши некому или на канал']],
+      cmds: [['/s', 'барај на сајтот'], ['/task', 'нова задача'], ['/bookmark', 'обележи ја страницата'], ['@', 'напиши некому или на канал'], ['?', 'кратенки на тастатурата (надвор од поле за текст)']],
+      keysTitle: 'Кратенки на тастатурата', keysNote: 'Надвор од поле за текст.',
+      keys: [['A', 'отвори или затвори АНДи и панелот'], ['C', 'разговор', 'chat'], ['B', 'обележани', 'bookmarks'], ['L', 'врски', 'links'], ['P', 'закачени', 'pins'], ['T', 'дрво', 'tree'], ['[  ]', 'претходна / следна картичка'], ['/', 'пиши на АНДи'], ['Ctrl K', 'барај'], ['Esc', 'затвори'], ['?', 'оваа листа']],
       rot: ['<b>/s</b> за барање на сајтот', '<b>@</b> за порака до некого', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш страницата'],
       rotChat: ['<b>/s</b> за барање во разговорот', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш', '<b>@</b> за да спомнеш некого'],
       kinds: { task: 'задача', project: 'проект', file: 'датотека', note: 'белешка', message: 'порака', announcement: 'објава', topic: 'тема', link: 'линк', 'model-element': 'модел' } },
@@ -347,7 +351,15 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-util:hover{border-color:var(--sb-accent,#e1e1e1)}
 .sb-util:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
 @media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
-@media print{.sb-andi,.sb-side,.sb-tbar{display:none}}
+@media print{.sb-andi,.sb-side,.sb-tbar,.sb-keys{display:none}}
+.sb-keys{position:fixed;z-index:1001;right:max(16px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);box-sizing:border-box;width:320px;max-width:calc(100vw - 24px);max-height:calc(100vh - 120px);overflow:auto;padding:12px 14px;background:#1c1c1c;color:#e1e1e1;border:2px solid #555;border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-family:inherit;font-size:14px;line-height:1.35;text-align:left}
+.sb-keys[hidden]{display:none}
+.sb-keys b{display:block;font-size:15px;margin-bottom:2px}
+.sb-keys p{margin:0 0 8px;color:#8c8c8c;font-size:12px}
+.sb-keys dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;align-items:center}
+.sb-keys dt{justify-self:start;white-space:pre}
+.sb-keys kbd{display:inline-block;min-width:12px;padding:2px 7px;border:1.5px solid #555;border-bottom-width:3px;border-radius:6px;background:#2c2c2c;color:#e1e1e1;font:inherit;font-size:12px;font-weight:700;text-align:center}
+.sb-keys dd{margin:0;color:#afafaf}
 .sb-tbar{display:inline-flex;align-items:center;gap:2px;flex:none}
 .sb-tbar .sb-icon{position:relative}
 .sb-tbar .sb-icon:hover{color:var(--sb-accent,#e1e1e1)}
@@ -1156,6 +1168,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     remember(id);
     renderUtils();
     if (andi) schedule();
+    lastTab = id;
+    if (andi && !andi.classList.contains('sb-on')) setOpen(true, true); // the box widens with the panel
     try { tab.onShow?.(); } catch (e) { /* the app's own */ }
     return true;
   }
@@ -1169,6 +1183,57 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (!keep) remember('-');
     renderUtils();
     if (andi) schedule();
+    if (andi && !keep && !input.value && !target) setOpen(false); // and narrows with it
+  }
+  // ANDi's button: the panel and the wide box open together, and close together.
+  let lastTab = '';
+  function toggleAndi(on, quiet) {
+    if (on === undefined) on = !(sideCur || andi?.classList.contains('sb-on'));
+    if (!on) { closeSide(); if (andi) setOpen(false); return; }
+    const id = [lastTab, chatHere() ? 'chat' : '', 'bookmarks'].find((x) => x && findTab(x));
+    if (!sideCur && id) openSide(id);
+    if (andi) setOpen(true, quiet);
+  }
+  // Keyboard shortcuts, outside text boxes and without Ctrl/Alt/Cmd (those stay the browser's): see T.keys.
+  const KEY_TAB = { c: 'chat', b: 'bookmarks', l: 'links', p: 'pins', t: 'tree' };
+  let keysBox = null;
+  function toggleKeys(on) {
+    if (!keysBox) {
+      keysBox = document.createElement('div');
+      keysBox.className = 'sb-keys';
+      keysBox.setAttribute('role', 'dialog');
+      keysBox.hidden = true;
+      document.body.appendChild(keysBox);
+      document.addEventListener('click', (e) => { if (!keysBox.hidden && !keysBox.contains(e.target)) keysBox.hidden = true; });
+    }
+    if (on === undefined) on = keysBox.hidden;
+    if (on) {
+      const t = T[lang()];
+      const kbd = (k) => k.split(/\s+/).map((x) => `<kbd>${esc(x)}</kbd>`).join(' ');
+      keysBox.setAttribute('aria-label', t.keysTitle);
+      keysBox.innerHTML = `<b>${esc(t.keysTitle)}</b><p>${esc(t.keysNote)}</p><dl>${t.keys.filter(([, , id]) => !id || findTab(id)).map(([k, d]) => `<dt>${kbd(k)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
+    }
+    keysBox.hidden = !on;
+  }
+  function onShortcut(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    if (e.key === 'Escape' && keysBox && !keysBox.hidden) { keysBox.hidden = true; return; }
+    if (document.documentElement.classList.contains('sb-modal') || dlg?.open) return;
+    const k = e.key;
+    if (k === 'Escape' && sideCur) { toggleAndi(false); return; }
+    if (k === '?') { e.preventDefault(); toggleKeys(); return; }
+    if (e.shiftKey) return;
+    if (k === 'a' && andi) { toggleAndi(undefined, true); } // without focus, so the other keys keep working; / writes
+    else if (KEY_TAB[k] && findTab(KEY_TAB[k])) {
+      const id = KEY_TAB[k];
+      if (sideCur === id) toggleAndi(false); else { openSide(id); }
+    } else if ((k === '[' || k === ']') && sideCur) {
+      const tabs = sideTabs().filter((x) => x.el || x.render), i = tabs.findIndex((x) => x.id === sideCur);
+      openSide(tabs[(i + (k === ']' ? 1 : tabs.length - 1)) % tabs.length].id);
+    } else return;
+    e.preventDefault();
   }
   function mountSide() {
     side = document.createElement('aside');
@@ -1300,12 +1365,12 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
   // <html class="sb-search">: ANDi's bubble searches this app, so the app can hide its own search bar
   // (it only ever adds: the app's index.html may start with the class, so the old search bar never flashes on load)
   function paintSearchClass() { if (searchFn && andi) document.documentElement.classList.add('sb-search'); }
-  function setOpen(on) {
+  function setOpen(on, quiet) {
     andi.classList.toggle('sb-on', on);
     andi.querySelector('.sb-andi-btn').setAttribute('aria-expanded', String(on));
     if (on) {
       if (chat.open) renderConv(true); else { renderList(); loadConvs().then(renderList); }
-      if (!chat.open && chat.view === 'chat') input.focus();
+      if (!quiet && !chat.open && chat.view === 'chat') input.focus();
     } else { sug.hidden = true; andi.classList.remove('sb-sugon'); input.blur(); }
     schedule();
   }
@@ -1320,10 +1385,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     bub = andi.querySelector('.sb-bub'); input = andi.querySelector('.sb-bub-in'); sug = andi.querySelector('.sb-sug'); toChip = andi.querySelector('.sb-bub-to');
     const btn = andi.querySelector('.sb-andi-btn');
     const paintBtn = () => { btn.title = T[lang()].andi; btn.setAttribute('aria-label', T[lang()].andi); input.setAttribute('aria-label', input.placeholder); };
-    btn.addEventListener('click', () => {
-      if (chatHere() && sideCur !== 'chat') { openSide('chat'); setOpen(true); return; } // ANDi brings the chat back
-      setOpen(!andi.classList.contains('sb-on'));
-    });
+    btn.addEventListener('click', () => toggleAndi());
     input.addEventListener('focus', () => andi.classList.add('sb-on'));
     input.addEventListener('input', () => { sel = 0; paintBubRot(); suggest(); });
     setInterval(() => { if (!document.hidden) rollHints(); }, 3200);
@@ -1335,12 +1397,12 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       if ((e.key === 'Enter' || e.key === 'Tab') && !sug.hidden && shown.length) { e.preventDefault(); pick(sel); return; }
       if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
       if (e.key === 'Backspace' && !input.value && target) { target = null; paintTarget(); return; }
-      if (e.key === 'Escape') { e.stopPropagation(); if (!sug.hidden) { sug.hidden = true; andi.classList.remove('sb-sugon'); } else setOpen(false); }
+      if (e.key === 'Escape') { e.stopPropagation(); if (!sug.hidden) { sug.hidden = true; andi.classList.remove('sb-sugon'); } else { toggleAndi(false); andi.querySelector('.sb-andi-btn').focus(); } }
     });
     sug.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); pick(Number(li.dataset.i)); } });
     toChip.addEventListener('click', () => { target = null; paintTarget(); input.focus(); });
     document.addEventListener('click', (e) => {
-      if (!andi.contains(e.target) && e.target.isConnected && !dlg?.open && andi.classList.contains('sb-on') && !input.value && !target && !panel.querySelector('textarea')?.value) setOpen(false);
+      if (!andi.contains(e.target) && !sideCur && e.target.isConnected && !dlg?.open && andi.classList.contains('sb-on') && !input.value && !target && !panel.querySelector('textarea')?.value) setOpen(false);
     });
     // Ctrl/Cmd+K: ANDi's search
     document.addEventListener('keydown', (e) => {
@@ -1449,6 +1511,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     }, true);
     mountAndi();
     renderUtils();
+    document.addEventListener('keydown', onShortcut);
     if (remembered() && findTab(remembered())) openSide(remembered()); // the tab left open on the last page
     new MutationObserver(() => { renderSwitch(); renderProfile(); fit(); renderUtils(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
