@@ -80,7 +80,7 @@
       noMatch: 'No one by that name', failed: 'Could not send. Try again in the hub.', andi: 'ANDi', channel: 'channel', person: 'person', nothingYet: 'Write the message after the name, then Enter.',
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
       signOut: 'Sign out', signIn: 'Sign in', all: 'All tools',
-      chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
+      notebook: 'Your notebook: notes, links, files', chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
       star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat', close: 'Close',
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
@@ -104,7 +104,7 @@
       noMatch: 'Нема никој со тоа име', failed: 'Не се испрати. Обиди се во хабот.', andi: 'АНДи', channel: 'канал', person: 'личност', nothingYet: 'Напиши ја пораката по името, па Enter.',
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
       signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки',
-      chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
+      notebook: 'Твојот бележник: белешки, линкови, датотеки', chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
       star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот', close: 'Затвори',
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
@@ -175,6 +175,7 @@
 .sb-prof{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:8px;padding:3px 8px 3px 3px;border-radius:999px;color:#afafaf;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .sb-prof:hover,.sb-prof[aria-expanded="true"]{background:#2c2c2c;color:#e1e1e1}
 .sb-av{box-sizing:border-box;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;background:#64aaaa;color:#232323;font-weight:700;font-size:12px;letter-spacing:.02em;flex:none}
+.sb-av.sb-bot{background:#f0c84b;color:#232323}
 .sb-av svg{width:13px;height:13px}
 .sb-av.sb-anon{background:transparent;border:1.5px solid #555;color:#afafaf}
 .sb-chev{width:10px;height:10px;display:block}
@@ -822,9 +823,9 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
   function rowHtml(x) {
     const c = x.conv;
     const unread = c && !c.muted ? c.unread || 0 : 0;
-    const icon = x.person ? `<span class="sb-av" aria-hidden="true">${esc(initials(x.person.name))}</span>`
+    const icon = x.person ? `<span class="sb-av${x.person.bot ? ' sb-bot' : ''}" aria-hidden="true">${esc(initials(x.person.name))}</span>`
       : `<span class="sb-hash${c.kind === 'context' ? ' sb-ctx' : ''}" aria-hidden="true">#</span>`;
-    const sub = c && c.last_id ? `${c.last_name}: ${(c.last_body || T[lang()].deleted).replace(/\*\*/g, '')}` : (x.person ? x.person.email : '');
+    const sub = c && c.last_id ? `${c.last_name}: ${(c.last_body || T[lang()].deleted).replace(/\*\*/g, '')}` : (x.person ? (x.person.bot ? T[lang()].notebook : x.person.email) : '');
     const fav = !!(c && c.fav);
     return `<div class="sb-row${unread ? ' sb-unr' : ''}" role="button" tabindex="0" data-conv="${c ? c.id : ''}" data-email="${x.person ? esc(x.person.email) : ''}">${icon}
       <span><span class="sb-rt">${esc(x.name)}</span><span class="sb-rs">${esc(sub)}</span></span>
@@ -841,7 +842,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       return;
     }
     const meEmail = chat.me?.email;
-    const order = (a, b) => ((b.conv?.unread || 0) > 0) - ((a.conv?.unread || 0) > 0) || String(b.conv?.last_at || '').localeCompare(String(a.conv?.last_at || '')) || a.name.localeCompare(b.name);
+    const order = (a, b) => !!b.person?.bot - !!a.person?.bot || ((b.conv?.unread || 0) > 0) - ((a.conv?.unread || 0) > 0) || String(b.conv?.last_at || '').localeCompare(String(a.conv?.last_at || '')) || a.name.localeCompare(b.name);
     const dmOf = (email) => chat.convs.find((c) => c.kind === 'dm' && (c.members || []).some((m) => m.email === email));
     const contacts = (chat.people || []).filter((p) => p.email !== meEmail).map((p) => ({ name: p.name, person: p, conv: dmOf(p.email) }));
     const rooms = chat.convs.filter((c) => c.kind !== 'dm' && (c.joined || c.fav)).map((c) => ({ name: c.title, conv: c }));
