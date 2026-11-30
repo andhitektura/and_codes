@@ -26,7 +26,7 @@
  *                              to people. (An fn that returns nothing is called once, on Enter.)
  *   studioBar.formatMessage(text), studioBar.itemCard(item)   the chat's message formatting and attachment cards,
  *                              for the hub's chat pages
- *   studioBar.setUtilities([{ id, label, accent, icon, el, onShow }])   the app's own tools (Links, Pinned, Tree…),
+ *   studioBar.setUtilities([{ id, label, accent, icon, el, onShow }])   the app's own tools (Links, Tree…),
  *                              shown as icons in the top bar, left of the profile, after Bookmarks (built in). A click
  *                              opens the tool in the side panel at the right of the window; a click on the open one
  *                              closes it. (el: the element, or a function returning it, moved in while shown and put
@@ -35,6 +35,12 @@
  *                              { onClick } alone just calls onClick.
  *   studioBar.addPanelTab({ id, label, accent, icon, el | render(body) }, { first })   one more tab in the side panel
  *   studioBar.openPanel(id), studioBar.closePanel(), studioBar.panelTab()   open on a tab / close / the open tab's id
+ *   studioBar.toggleBookmark(item), studioBar.isBookmarked(url), studioBar.onBookmarks(fn), studioBar.setBookmarkText(fn)
+ *                              Bookmarks: one list for everything kept (a message, a page, an act, a note: the old
+ *                              "pins" too). Kept per person in the hub (/api/chat/bookmarks); on the public codes site,
+ *                              which can't reach the hub, in this browser. onBookmarks(fn) calls fn(list) whenever it
+ *                              changes; setBookmarkText(async (item) => text | null) lets the app give the full text
+ *                              of its own items for "Copy all".
  * Each tab in the side panel shows its icon before its name. The tools have no buttons in the top bar: the panel's
  * tabs (and the keyboard shortcuts) open them. The panel is 460px wide and runs from under the top bar to ANDi;
  * while it is open, ANDi's box below it lines up with its left edge.
@@ -86,7 +92,7 @@
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
       attach: 'Attach', attachTitle: 'Attach', findItems: 'Find a task, project, topic…', pasteLink: 'Or paste a studio link (https://…andhitektura.com/…)',
       file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
-      bookmark: 'Bookmark', bookmarked: 'Bookmarked', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message.',
+      bookmark: 'Bookmark', bookmarked: 'Bookmarked', unbookmarked: 'Removed from bookmarks', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message, an act or a note.', bmHere: 'Kept in this browser.', copyAll: 'Copy all', copied: (n) => `Copied: ${n}`,
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
       tf: { title: 'New task', name: 'Title', project: 'Project', personal: 'No project (personal)', alsoFor: 'Also for', personalMade: 'Personal task made', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
         phase: 'Phase', noPhase: 'No phase', status: 'Status', priority: 'Priority', start: 'Start', due: 'Due', notes: 'Notes',
@@ -103,7 +109,7 @@
       acts: { task: 'made a task', bookmark: 'bookmarked it', forward: 'forwarded it', share: 'shared a link' },
       cmds: [['/s', 'search this site'], ['/task', 'make a task'], ['/bookmark', 'bookmark this page'], ['@', 'write to someone or a channel'], ['?', 'keyboard shortcuts (outside a text box)']],
       keysTitle: 'Keyboard shortcuts', keysNote: 'Outside a text box.',
-      keys: [['A', 'open or close ANDi and the panel'], ['C', 'chat', 'chat'], ['B', 'bookmarks', 'bookmarks'], ['L', 'links', 'links'], ['P', 'pinned', 'pins'], ['T', 'tree', 'tree'], ['[  ]', 'previous / next tab'], ['/', 'write to ANDi'], ['Ctrl K', 'search'], ['Esc', 'close'], ['?', 'this list']],
+      keys: [['A', 'open or close ANDi and the panel'], ['C', 'chat', 'chat'], ['B', 'bookmarks', 'bookmarks'], ['L', 'links', 'links'], ['T', 'tree', 'tree'], ['[  ]', 'previous / next tab'], ['/', 'write to ANDi'], ['Ctrl K', 'search'], ['Esc', 'close'], ['?', 'this list']],
       rot: ['<b>/s</b> to search this site', '<b>@</b> to write to someone', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep this page'],
       rotChat: ['<b>/s</b> to search the chat', '<b>/task</b> to make a task', '<b>/bookmark</b> to keep it', '<b>@</b> to ping someone'],
       kinds: { task: 'task', project: 'project', file: 'file', note: 'note', message: 'message', announcement: 'announcement', topic: 'topic', link: 'link', 'model-element': 'model' } },
@@ -118,7 +124,7 @@
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
       attach: 'Прикачи', attachTitle: 'Прикачи', findItems: 'Најди задача, проект, тема…', pasteLink: 'Или залепи линк од студиото (https://…andhitektura.com/…)',
       file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
-      bookmark: 'Обележи', bookmarked: 'Обележано', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката.',
+      bookmark: 'Обележи', bookmarked: 'Обележано', unbookmarked: 'Тргнато од обележаните', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката, актот или белешката.', bmHere: 'Се чуваат во овој прелистувач.', copyAll: 'Копирај сè', copied: (n) => `Копирани: ${n}`,
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
       tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', personal: 'Без проект (лична)', alsoFor: 'Исто и за', personalMade: 'Направена е лична задача', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
         phase: 'Фаза', noPhase: 'Без фаза', status: 'Статус', priority: 'Приоритет', start: 'Почеток', due: 'Рок', notes: 'Белешки',
@@ -135,7 +141,7 @@
       acts: { task: 'направи задача', bookmark: 'ја обележа', forward: 'ја препрати', share: 'сподели линк' },
       cmds: [['/s', 'барај на сајтот'], ['/task', 'нова задача'], ['/bookmark', 'обележи ја страницата'], ['@', 'напиши некому или на канал'], ['?', 'кратенки на тастатурата (надвор од поле за текст)']],
       keysTitle: 'Кратенки на тастатурата', keysNote: 'Надвор од поле за текст.',
-      keys: [['A', 'отвори или затвори АНДи и панелот'], ['C', 'разговор', 'chat'], ['B', 'обележани', 'bookmarks'], ['L', 'врски', 'links'], ['P', 'закачени', 'pins'], ['T', 'дрво', 'tree'], ['[  ]', 'претходна / следна картичка'], ['/', 'пиши на АНДи'], ['Ctrl K', 'барај'], ['Esc', 'затвори'], ['?', 'оваа листа']],
+      keys: [['A', 'отвори или затвори АНДи и панелот'], ['C', 'разговор', 'chat'], ['B', 'обележани', 'bookmarks'], ['L', 'врски', 'links'], ['T', 'дрво', 'tree'], ['[  ]', 'претходна / следна картичка'], ['/', 'пиши на АНДи'], ['Ctrl K', 'барај'], ['Esc', 'затвори'], ['?', 'оваа листа']],
       rot: ['<b>/s</b> за барање на сајтот', '<b>@</b> за порака до некого', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш страницата'],
       rotChat: ['<b>/s</b> за барање во разговорот', '<b>/task</b> за нова задача', '<b>/bookmark</b> за да ја зачуваш', '<b>@</b> за да спомнеш некого'],
       kinds: { task: 'задача', project: 'проект', file: 'датотека', note: 'белешка', message: 'порака', announcement: 'објава', topic: 'тема', link: 'линк', 'model-element': 'модел' } },
@@ -345,6 +351,9 @@
 .sb-toast{position:absolute;left:50%;bottom:64px;translate:-50% 0;background:#e1e1e1;color:#232323;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;max-width:90%;text-align:center;cursor:pointer}
 .sb-panel{position:relative}
 .sb-bm{display:flex;align-items:center;gap:4px}.sb-bm .sb-item{flex:1;margin:4px 0}
+.sb-bmh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px;color:#a0a0a0;font-size:12px}
+.sb-bmh button{all:unset;cursor:pointer;padding:4px 10px;border:1.5px solid #555;border-radius:999px;color:#e1e1e1;font-size:12px}
+.sb-bmh button:hover,.sb-bmh button:focus-visible{border-color:#a77ed6}
 .sb-sug .sb-res{display:block;min-width:0}.sb-sug .sb-res b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-sug .sb-res span{display:block;font-size:12px;color:#8c8c8c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-utils{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
@@ -643,16 +652,16 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     const t = T[lang()];
     const name = m[1].toLowerCase(), args = m[2].trim();
     if ((name === 's' || name === 'search') && searchFn) { input.value = args; sel = 0; paintBubRot(); input.focus(); suggest(); return true; }
+    if (name === 'bookmark' || name === 'b') {
+      input.value = ''; paintBubRot();
+      addBookmark({ kind: 'link', app: current || '', ref: location.hash || location.pathname, title: (args || document.title).slice(0, 120), subtitle: t.pageMark, url: location.href })
+        .then(() => note(esc(t.bookmarked)), () => note(`${esc(t.failed)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a>`));
+      return true;
+    }
     if (name === 'help' || !chatHere()) { note(t.cmds.map(([c, d]) => `<b>${esc(c)}</b> ${esc(d)}`).join(' · ')); return true; }
     if (name === 'task') {
       input.value = ''; paintBubRot();
       openTaskBox({ body: args || document.title, author_name: chat.me?.name || '', conv_id: 0, id: 0, page: location.href });
-      return true;
-    }
-    if (name === 'bookmark' || name === 'b') {
-      input.value = ''; paintBubRot();
-      hubApi('bookmarks', { item: { kind: 'link', app: current || '', ref: location.hash || location.pathname, title: (args || document.title).slice(0, 120), subtitle: t.pageMark, url: location.href } })
-        .then(() => note(esc(t.bookmarked)), () => note(`${esc(t.failed)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a>`));
       return true;
     }
     note(esc(t.unknown('/' + name)) + ' · ' + t.cmds.map(([c]) => `<b>${esc(c)}</b>`).join(' '));
@@ -970,8 +979,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     tf = null;
     bub.classList.remove('sb-tmode');
   }
-  // Linking a pin (an act, a note) or a bookmark to a project: ANDi's box asks which project, the hub keeps the link
-  // (/api/chat/refs), and the project's Pinned tab in projects shows it. The public codes site can't reach the hub,
+  // Linking a bookmark (an act, a note, a message…) to a project: ANDi's box asks which project, the hub keeps the link
+  // (/api/chat/refs), and the project's Bookmarks tab in projects shows it. The public codes site can't reach the hub,
   // so there it opens the hub's small /link page in a window of its own.
   async function linkToProject(item) {
     if (!item || !item.title || !item.url) return false;
@@ -1008,7 +1017,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
         await hubApi('refs', { project_id: pid, item });
         const name = sel.selectedOptions[0]?.textContent || '';
         closeTaskBox();
-        const url = `https://projects.andhitektura.com/#/p/${pid}/pins`;
+        const url = `https://projects.andhitektura.com/#/p/${pid}/bookmarks`;
         note(`${esc(t.linked)} <b>${esc(name)}</b> · <a href="${esc(url)}"${current === 'projects' ? '' : ' target="_blank" rel="noopener"'}>${esc(t.open)}</a>`);
         if (current === 'projects') window.dispatchEvent(new CustomEvent('studio:ref', { detail: { project: pid } }));
       } catch (err) { btn.disabled = false; taskMsg(`${t.failed} (${err.message})`); }
@@ -1258,7 +1267,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (name === 'bookmark' || name === 'b') {
       const c = chat.open;
       const item = on ? messageItem(on, c) : { kind: 'link', app: 'hub', ref: 'chat-' + c.id, title: convTitle(c), subtitle: T[lang()].chat, url: `${HUB_URL}/#/~chat/${c.id}` };
-      hubApi('bookmarks', { item }).then(() => { toast(T[lang()].bookmarked); if (on) logAct(on, 'bookmark'); }, () => toast(T[lang()].failed));
+      addBookmark(item).then(() => { toast(T[lang()].bookmarked); if (on) logAct(on, 'bookmark'); }, () => toast(T[lang()].failed));
       return true;
     }
     if (name === 'task') { openTaskBox(on || { body: args, author_name: chat.me?.name || '', id: 0, page: `${HUB_URL}/#/~chat/${chat.open.id}` }); return true; }
@@ -1381,10 +1390,10 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     f.click();
   }
   async function bookmarkMsg(m) {
-    try { await hubApi('bookmarks', { item: messageItem(m, chat.open) }); toast(T[lang()].bookmarked); logAct(m, 'bookmark'); } catch (e) { toast(T[lang()].failed); }
+    try { await addBookmark(messageItem(m, chat.open)); toast(T[lang()].bookmarked); logAct(m, 'bookmark'); } catch (e) { toast(T[lang()].failed); }
   }
   // The side panel: docked at the right of the window, one tab at a time. Bookmarks is built in, then the app's tools
-  // (Links, Pinned, Tree…, their own elements moved in while shown), plus any tab added with addPanelTab.
+  // (Links, Tree…, their own elements moved in while shown), plus any tab added with addPanelTab.
   const SIDE_KEY = 'sb-side';
   const TOOL_ICON = { bookmarks: 'mark', links: 'link', link: 'link', pins: 'pin', pinned: 'pin', tree: 'tree' };
   const labelOf = (x) => (typeof x.label === 'function' ? x.label() : x.label);
@@ -1475,7 +1484,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (andi) setOpen(true, quiet);
   }
   // Keyboard shortcuts, outside text boxes and without Ctrl/Alt/Cmd (those stay the browser's): see T.keys.
-  const KEY_TAB = { c: 'chat', b: 'bookmarks', l: 'links', p: 'pins', t: 'tree' };
+  const KEY_TAB = { c: 'chat', b: 'bookmarks', l: 'links', t: 'tree' };
   let keysBox = null;
   function toggleKeys(on) {
     if (!keysBox) {
@@ -1531,24 +1540,75 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     sideBody.addEventListener('click', (e) => {
       if (sideCur !== 'bookmarks') return; // an app's tool: the app's own
       const lb = e.target.closest('[data-linkbm]');
-      if (lb) { const b = sideBookmarks.find((x) => String(x.id) === lb.dataset.linkbm); if (b) linkToProject(b.item); return; }
+      if (lb) { const b = (bmList || []).find((x) => String(x.id) === lb.dataset.linkbm); if (b) linkToProject(b.item); return; }
       const unmark = e.target.closest('[data-unmark]');
-      if (unmark) hubApi(`bookmarks/${unmark.dataset.unmark}/delete`, {}).then(() => sideCur === 'bookmarks' && renderSideBookmarks(sideBody)).catch(() => {});
+      if (unmark) removeBookmark(unmark.dataset.unmark).catch(() => {});
+      if (e.target.closest('[data-act="bmcopy"]')) copyBookmarks();
     });
     side.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); closeSide(); tbar?.querySelector('[aria-pressed]')?.focus(); } });
   }
-  let sideBookmarks = [];
-  async function renderSideBookmarks(body) {
+  // Bookmarks: in the hub per person; on the public codes site (no hub) in this browser's localStorage.
+  const BM_LOCAL = 'sb-bookmarks';
+  const bmHere = () => !chatHere();
+  let bmList = null, bmText = null;
+  const bmSubs = [];
+  const bmRead = () => { try { const l = JSON.parse(localStorage.getItem(BM_LOCAL) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+  const bmWrite = (l) => { try { localStorage.setItem(BM_LOCAL, JSON.stringify(l.slice(0, 200))); } catch (e) { /* private window */ } };
+  function bmChanged() {
+    for (const fn of bmSubs) { try { fn(bmList || []); } catch (e) { /* the app's own */ } }
+    if (sideCur === 'bookmarks' && sideBody) renderSideBookmarks(sideBody, true);
+  }
+  let bmLoading = null;
+  function loadBookmarks(force) {
+    if (bmList && !force) return Promise.resolve(bmList);
+    if (bmHere()) { bmList = bmRead(); return Promise.resolve(bmList); }
+    if (!bmLoading) bmLoading = hubApi('bookmarks').then((l) => { bmList = l; return l; }).finally(() => { bmLoading = null; });
+    return bmLoading;
+  }
+  const bmSame = (a, b) => !!a && !!b && a.url === b.url;
+  async function addBookmark(item) {
+    if (bmHere()) {
+      bmList = [{ id: 'l' + Date.now().toString(36), created_at: new Date().toISOString(), item }, ...bmRead().filter((b) => !bmSame(b.item, item))];
+      bmWrite(bmList);
+    } else {
+      await hubApi('bookmarks', { item });
+      await loadBookmarks(true);
+    }
+    bmChanged();
+  }
+  async function removeBookmark(id) {
+    if (bmHere()) { bmList = bmRead().filter((b) => String(b.id) !== String(id)); bmWrite(bmList); }
+    else { await hubApi(`bookmarks/${id}/delete`, {}); await loadBookmarks(true); }
+    bmChanged();
+  }
+  async function toggleBookmark(item) {
+    const l = await loadBookmarks();
+    const had = l.filter((b) => bmSame(b.item, item));
+    if (had.length) { for (const b of had) await removeBookmark(b.id); toast(T[lang()].unbookmarked); return false; }
+    await addBookmark(item);
+    toast(T[lang()].bookmarked);
+    return true;
+  }
+  async function copyBookmarks() {
+    const list = bmList || [];
+    const parts = [];
+    for (const b of list) {
+      let text = null;
+      try { text = bmText ? await bmText(b.item) : null; } catch (e) { text = null; }
+      parts.push(text || [b.item.title, b.item.subtitle, b.item.url].filter(Boolean).join('\n'));
+    }
+    try { await navigator.clipboard.writeText(parts.join('\n\n')); toast(T[lang()].copied(list.length)); } catch (e) { toast(T[lang()].failed); }
+  }
+  async function renderSideBookmarks(body, fresh) {
     const t = T[lang()];
-    body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">…</p></div>`;
+    if (!fresh) body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">…</p></div>`;
     let list;
-    try { list = await hubApi('bookmarks'); } catch (e) {
+    try { list = fresh ? bmList || [] : await loadBookmarks(true); } catch (e) {
       if (sideCur === 'bookmarks') body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">${esc(t.noHub)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a></p></div>`;
       return;
     }
     if (sideCur !== 'bookmarks') return;
-    sideBookmarks = list;
-    body.innerHTML = `<div class="sb-pl">${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-linkbm="${b.id}" title="${esc(t.linkProject)}" aria-label="${esc(t.linkProject)}">${ICON.link}</button><button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
+    body.innerHTML = `<div class="sb-pl">${list.length ? `<div class="sb-bmh">${bmHere() ? `<span>${esc(t.bmHere)}</span>` : '<span></span>'}<button type="button" data-act="bmcopy">${esc(t.copyAll)}</button></div>` : ''}${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-linkbm="${b.id}" title="${esc(t.linkProject)}" aria-label="${esc(t.linkProject)}">${ICON.link}</button><button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
       : `<p class="sb-pnote">${esc(t.noBookmarks)}</p>`}</div>`;
   }
   // The chat panel above ANDi only ever shows the chat now; the old tool views fall back to it.
@@ -1816,6 +1876,15 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     },
     showUtility(id) { return openSide(id); },
     linkToProject,
+    toggleBookmark,
+    addBookmark,
+    isBookmarked(url) { return !!(bmList || []).some((b) => b.item?.url === url); },
+    onBookmarks(fn) {
+      if (typeof fn !== 'function') return;
+      bmSubs.push(fn);
+      loadBookmarks().then(() => fn(bmList || []), () => {});
+    },
+    setBookmarkText(fn) { bmText = typeof fn === 'function' ? fn : null; },
     addPanelTab(tab, opts) {
       if (!tab || !tab.id || !tab.label) return;
       extraTabs = extraTabs.filter((x) => x.id !== tab.id).concat({ ...tab, first: !!opts?.first });
