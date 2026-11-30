@@ -35,8 +35,8 @@
  *                              { onClick } alone just calls onClick.
  *   studioBar.addPanelTab({ id, label, accent, icon, el | render(body) }, { first })   one more tab in the side panel
  *   studioBar.openPanel(id), studioBar.closePanel(), studioBar.panelTab()   open on a tab / close / the open tab's id
- * The side panel is docked: while it is open <html> has sb-side-on and the page's body gets padding-right, so the
- * page moves over rather than hiding under it (on a phone it covers the screen). The last open tab is remembered in
+ * The side panel floats over the page at the right, above ANDi, as a rounded card (<html> has sb-side-on while it is
+ * open); the page stays where it is. The last open tab is remembered in
  * this browser and opens again on the next page.
  * ANDi hides while the expanded chat is open, and wherever the app sets <html class="sb-no-andi"> (the hub's chat page).
  * It also hides while the app shows a modal (a .scrim, an open <dialog>, or [aria-modal="true"]), so it never covers
@@ -353,10 +353,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-tbar .sb-icon:hover{color:var(--sb-accent,#e1e1e1)}
 .sb-tbar .sb-icon[aria-pressed="true"]{color:var(--sb-accent,#e1e1e1);background:#2c2c2c}
 .sb-tbar .sb-icon[aria-pressed="true"]::after{content:'';position:absolute;left:9px;right:9px;bottom:1px;height:2px;border-radius:2px;background:var(--sb-accent,#e1e1e1)}
-:root{--sb-side-w:360px}
-html.sb-side-on body{box-sizing:border-box;padding-right:var(--sb-side-w)}
-html.sb-side-on .sb-andi{right:calc(var(--sb-side-w) + 12px)}
-.sb-side{position:fixed;z-index:34;top:0;right:0;bottom:0;box-sizing:border-box;width:var(--sb-side-w);display:flex;flex-direction:column;background:var(--bg,#232323);color:var(--ink,#e1e1e1);border-left:2px solid var(--sb-accent,#555);box-shadow:-12px 0 32px rgb(0 0 0 / .25);font-family:inherit;font-size:14px;line-height:1.4;text-align:left}
+:root{--sb-side-w:380px}
+.sb-side{position:fixed;z-index:34;right:max(16px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);box-sizing:border-box;width:var(--sb-side-w);max-width:calc(100vw - 24px);height:min(640px,calc(100vh - 180px));height:min(640px,calc(100dvh - 180px));display:flex;flex-direction:column;overflow:hidden;background:#1c1c1c;color:var(--ink,#e1e1e1);border:2px solid var(--sb-accent,#555);border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-family:inherit;font-size:14px;line-height:1.4;text-align:left}
 .sb-side[hidden]{display:none}
 .sb-sh{display:flex;align-items:center;gap:2px;padding:6px 6px 0 8px;border-bottom:1.5px solid var(--line,#333);flex:none}
 .sb-stabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -365,6 +363,8 @@ html.sb-side-on .sb-andi{right:calc(var(--sb-side-w) + 12px)}
 .sb-stab:hover{color:var(--ink,#e1e1e1)}
 .sb-stab[aria-selected="true"]{color:var(--ink,#e1e1e1);border-bottom-color:var(--sb-accent,#e1e1e1)}
 .sb-stab:focus-visible{outline:2px solid #f0c84b;outline-offset:-2px}
+.sb-side .sb-stabs{flex-wrap:wrap;overflow:visible}
+.sb-side .sb-stab{padding:8px 7px 7px;gap:5px;letter-spacing:.06em}
 .sb-side .sb-ib{color:var(--mute,#a0a0a0)}
 .sb-side .sb-ib:hover{background:var(--line,#2c2c2c);color:var(--ink,#e1e1e1)}
 .sb-sbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
@@ -373,10 +373,7 @@ html.sb-side-on .sb-andi{right:calc(var(--sb-side-w) + 12px)}
 .sb-andi .sb-stack{display:none!important}
 .sb-sbody>.sb-panel{width:auto;max-width:none;height:auto;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent}
 @media (max-width:640px){
-:root{--sb-side-w:100vw}
-html.sb-side-on body{padding-right:0;overflow:hidden}
-html.sb-side-on .sb-andi{display:none}
-.sb-side{border-left:0;box-shadow:none}
+.sb-side{left:12px;right:12px;width:auto;max-width:none;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);height:calc(100dvh - 140px)}
 .sb-tbar .sb-icon{width:30px;height:30px}
 .sb-stabs{flex-wrap:wrap;overflow:visible}
 .sb-stab{padding:8px 7px 7px;gap:5px;letter-spacing:.06em}
