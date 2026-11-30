@@ -94,6 +94,8 @@
         create: 'Create', cancel: 'Cancel', openFull: 'Open in projects', loading: 'Loading the projects…', made: 'Task made in', open: 'Open',
         noReach: 'Projects can’t be reached from here just now.', needTitle: 'Give the task a title.', needProject: 'Pick a project.',
         errors: { only_leads_assign: 'Only the project’s leads can give a task to someone else.', not_a_member: 'That person isn’t on the project.', forbidden: 'You can’t make tasks in that project.', signed_out: 'Sign in to projects first.' } },
+      lk: { title: 'Link to a project', pick: 'Pick a project…', link: 'Link', cancel: 'Cancel', linked: 'Linked to', open: 'Open', noReach: 'The hub can’t be reached from here just now.', failed: 'Couldn’t link it' },
+      linkProject: 'Link to a project',
       fromChat: 'From the chat', nothingFound: 'Nothing found', results: 'Results', searching: 'Searching…',
       titleReq: 'Thread title (needed)', needTitle: 'A new thread needs a title', replyThread: 'Reply in the thread', threads: 'Threads',
       replies: (n) => (n === 1 ? '1 reply' : `${n} replies`), noReplies: 'Reply', noThreads: 'No threads yet. Give the first one a title.',
@@ -124,6 +126,8 @@
         create: 'Направи', cancel: 'Откажи', openFull: 'Отвори во projects', loading: 'Се вчитуваат проектите…', made: 'Задачата е направена во', open: 'Отвори',
         noReach: 'Проектите засега не се достапни од тука.', needTitle: 'Дај ѝ наслов на задачата.', needProject: 'Избери проект.',
         errors: { only_leads_assign: 'Само водачите на проектот можат да доделат задача некому друг.', not_a_member: 'Таа личност не е на проектот.', forbidden: 'Не можеш да правиш задачи во тој проект.', signed_out: 'Прво најави се во projects.' } },
+      lk: { title: 'Поврзи со проект', pick: 'Избери проект…', link: 'Поврзи', cancel: 'Откажи', linked: 'Поврзано со', open: 'Отвори', noReach: 'Хабот засега не е достапен од тука.', failed: 'Не успеа поврзувањето' },
+      linkProject: 'Поврзи со проект',
       fromChat: 'Од разговорот', nothingFound: 'Ништо не е најдено', results: 'Резултати', searching: 'Се бара…',
       titleReq: 'Наслов на темата (задолжителен)', needTitle: 'Новата тема бара наслов', replyThread: 'Одговори во темата', threads: 'Теми',
       replies: (n) => (n === 1 ? '1 одговор' : `${n} одговори`), noReplies: 'Одговори', noThreads: 'Уште нема теми. Дај ѝ наслов на првата.',
@@ -921,6 +925,59 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     tf = null;
     bub.classList.remove('sb-tmode');
   }
+  // Linking a pin (an act, a note) or a bookmark to a project: ANDi's box asks which project, the hub keeps the link
+  // (/api/chat/refs), and the project's Pinned tab in projects shows it. The public codes site can't reach the hub,
+  // so there it opens the hub's small /link page in a window of its own.
+  async function linkToProject(item) {
+    if (!item || !item.title || !item.url) return false;
+    if (!chatHere() || !andi) {
+      window.open(`${HUB_URL}/link?lang=${lang()}&item=${encodeURIComponent(JSON.stringify(item))}`, 'sb-link', 'width=500,height=620');
+      return true;
+    }
+    closeTaskBox();
+    const t = T[lang()].lk;
+    const el = document.createElement('form');
+    el.className = 'sb-tf';
+    el.noValidate = true;
+    el.setAttribute('aria-label', t.title);
+    el.innerHTML = `<div class="sb-tf-h">${esc(t.title)}</div><div class="sb-tf-w">${itemCard(item)}</div>`
+      + `<label class="sb-tf-w">${esc(T[lang()].tf.project)}<select name="project"><option value="">${esc(T[lang()].tf.loading)}</option></select></label>`
+      + `<p class="sb-tf-msg" role="alert"></p>`
+      + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="submit" data-tf="create">${esc(t.link)}</button></div>`;
+    bub.prepend(el);
+    bub.classList.add('sb-tmode');
+    tf = { el, msg: null, conv: null, project: null };
+    setOpen(true, true);
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.sb-item')) e.preventDefault(); // the card only shows what is being linked
+      if (e.target.closest('[data-tf]')?.dataset.tf === 'cancel') { closeTaskBox(); input.focus(); }
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeTaskBox(); input.focus(); } });
+    el.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sel = el.querySelector('[name="project"]'), pid = Number(sel.value);
+      if (!pid) { sel.classList.add('sb-need'); taskMsg(T[lang()].tf.needProject); return; }
+      const btn = el.querySelector('[data-tf="create"]');
+      btn.disabled = true;
+      try {
+        await hubApi('refs', { project_id: pid, item });
+        const name = sel.selectedOptions[0]?.textContent || '';
+        closeTaskBox();
+        const url = `https://projects.andhitektura.com/#/p/${pid}/pins`;
+        note(`${esc(t.linked)} <b>${esc(name)}</b> · <a href="${esc(url)}"${current === 'projects' ? '' : ' target="_blank" rel="noopener"'}>${esc(t.open)}</a>`);
+        if (current === 'projects') window.dispatchEvent(new CustomEvent('studio:ref', { detail: { project: pid } }));
+      } catch (err) { btn.disabled = false; taskMsg(`${t.failed} (${err.message})`); }
+    });
+    try {
+      const list = await hubApi('items?kind=project&q=');
+      if (tf?.el !== el) return true;
+      const here = current === 'projects' ? (/#\/p\/(\d+)/.exec(location.hash) || [])[1] : '';
+      el.querySelector('[name="project"]').innerHTML = `<option value="">${esc(t.pick)}</option>`
+        + list.map((p) => `<option value="${esc(p.ref)}"${p.ref === here ? ' selected' : ''}>${esc(p.title)}</option>`).join('');
+      el.querySelector('[name="project"]').focus();
+    } catch (err) { if (tf?.el === el) taskMsg(t.noReach); }
+    return true;
+  }
   function openTaskForm(url) {
     if (current === 'projects' && location.hostname === 'projects.andhitektura.com') location.href = url;
     else window.open(url, '_blank', 'noopener');
@@ -1428,11 +1485,14 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     });
     sideBody.addEventListener('click', (e) => {
       if (sideCur !== 'bookmarks') return; // an app's tool: the app's own
+      const lb = e.target.closest('[data-linkbm]');
+      if (lb) { const b = sideBookmarks.find((x) => String(x.id) === lb.dataset.linkbm); if (b) linkToProject(b.item); return; }
       const unmark = e.target.closest('[data-unmark]');
       if (unmark) hubApi(`bookmarks/${unmark.dataset.unmark}/delete`, {}).then(() => sideCur === 'bookmarks' && renderSideBookmarks(sideBody)).catch(() => {});
     });
     side.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); closeSide(); tbar?.querySelector('[aria-pressed]')?.focus(); } });
   }
+  let sideBookmarks = [];
   async function renderSideBookmarks(body) {
     const t = T[lang()];
     body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">…</p></div>`;
@@ -1442,7 +1502,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       return;
     }
     if (sideCur !== 'bookmarks') return;
-    body.innerHTML = `<div class="sb-pl">${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
+    sideBookmarks = list;
+    body.innerHTML = `<div class="sb-pl">${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-linkbm="${b.id}" title="${esc(t.linkProject)}" aria-label="${esc(t.linkProject)}">${ICON.link}</button><button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
       : `<p class="sb-pnote">${esc(t.noBookmarks)}</p>`}</div>`;
   }
   // The chat panel above ANDi only ever shows the chat now; the old tool views fall back to it.
@@ -1709,6 +1770,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       if (!sideCur && remembered() && findTab(remembered())) openSide(remembered()); // the tab left open on the last page
     },
     showUtility(id) { return openSide(id); },
+    linkToProject,
     addPanelTab(tab, opts) {
       if (!tab || !tab.id || !tab.label) return;
       extraTabs = extraTabs.filter((x) => x.id !== tab.id).concat({ ...tab, first: !!opts?.first });
