@@ -137,6 +137,7 @@
     clip: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>',
     mark: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
     task: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4z"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     link: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-1 5.5 3.5 3.5v1.5h-11V12.5L10 9z"/><path d="M12 14v6.5"/></svg>',
@@ -271,9 +272,9 @@
 .sb-rule{font-size:11px;color:#7d7d7d;margin:6px 2px 0;text-transform:uppercase;letter-spacing:.08em}
 .sb-at{font-weight:700;color:#f0c84b;text-decoration:none!important}
 .sb-mine .sb-mb .sb-at{color:#8a6a00}
-.sb-andi .sb-ttl{all:unset;box-sizing:border-box;display:block;margin:0 8px;padding:7px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;font-weight:700;flex:none}
-.sb-andi .sb-ttl:focus{box-shadow:0 0 0 2px #f0c84b!important}
-.sb-andi .sb-ttl.sb-need{box-shadow:0 0 0 2px #e14b4b!important}
+:is(.sb-andi,.sb-side) .sb-ttl{all:unset;box-sizing:border-box;display:block;margin:0 8px;padding:7px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;font-weight:700;flex:none}
+:is(.sb-andi,.sb-side) .sb-ttl:focus{box-shadow:0 0 0 2px #f0c84b!important}
+:is(.sb-andi,.sb-side) .sb-ttl.sb-need{box-shadow:0 0 0 2px #e14b4b!important}
 .sb-tw{position:relative;flex:1;min-width:0;display:flex}
 .sb-rot{position:absolute;left:0;right:0;top:50%;translate:0 -50%;display:flex;gap:.3em;white-space:nowrap;overflow:hidden;pointer-events:none;font-size:14px;line-height:1.35;color:#555}
 .sb-cmp .sb-rot{left:10px;right:10px;color:#7d7d7d}
@@ -286,7 +287,7 @@
 .sb-rot-c.sb-in{transform:translateY(110%);opacity:0;transition:none}
 @media (prefers-reduced-motion:reduce){.sb-rot-c{transition:none}}
 .sb-cmp{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1.5px solid #333;flex:none}
-.sb-andi .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:120px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
+:is(.sb-andi,.sb-side) .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:120px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
 .sb-cmp .sb-ib{width:36px;height:36px;background:#f0c84b;color:#232323}
 .sb-cmp .sb-ib:hover{background:#ffd95e;color:#232323}
 .sb-mb p{margin:0}.sb-mb p+p,.sb-mb ul,.sb-mb ol,.sb-mb pre,.sb-mb blockquote{margin:6px 0 0}.sb-mb ul,.sb-mb ol{padding-left:18px}
@@ -309,7 +310,7 @@
 .sb-cmp .sb-ib.sb-att{background:none;color:#a0a0a0;width:32px}
 .sb-cmp .sb-ib.sb-att:hover{background:#2c2c2c;color:#e1e1e1}
 .sb-pick{flex:1;display:flex;flex-direction:column;min-height:0}
-.sb-andi .sb-pick input{all:unset;box-sizing:border-box;margin:8px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;border:0!important}
+:is(.sb-andi,.sb-side) .sb-pick input{all:unset;box-sizing:border-box;margin:8px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;border:0!important}
 .sb-pick .sb-pl{padding-top:0}
 .sb-prow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer}
 .sb-prow:hover,.sb-prow:focus-visible{background:#2c2c2c;outline:none}
@@ -369,6 +370,8 @@ html.sb-side-on .sb-andi{right:calc(var(--sb-side-w) + 12px)}
 .sb-sbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
 .sb-sbody>*{flex:1;min-height:0;overflow:auto;opacity:1!important;visibility:visible!important}
 .sb-sbody>.sb-pl{padding:6px 10px}
+.sb-andi .sb-stack{display:none!important}
+.sb-sbody>.sb-panel{width:auto;max-width:none;height:auto;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:transparent}
 @media (max-width:640px){
 :root{--sb-side-w:100vw}
 html.sb-side-on body{padding-right:0;overflow:hidden}
@@ -631,7 +634,7 @@ html.sb-side-on .sb-andi{display:none}
   let rotN = 0;
   function rollHints() {
     rotN++;
-    document.querySelectorAll('.sb-andi .sb-rot:not([hidden]) .sb-rot-c').forEach((el) => {
+    document.querySelectorAll(':is(.sb-andi,.sb-side) .sb-rot:not([hidden]) .sb-rot-c').forEach((el) => {
       const list = el.closest('.sb-cmp') ? T[lang()].rotChat : T[lang()].rot;
       el.classList.add('sb-out');
       setTimeout(() => {
@@ -930,8 +933,10 @@ html.sb-side-on .sb-andi{display:none}
       if (chat.thread && chat.thread.root.id === m.parent_id && !has(chat.thread.replies)) chat.thread.replies.push(m);
     }
   }
+  // the chat is on screen: in the side panel (its Chat tab), or ANDi is open
+  const chatShown = () => sideCur === 'chat' || !!andi?.classList.contains('sb-on');
   async function poll() {
-    if (!andi.classList.contains('sb-on')) return;
+    if (!chatShown() || document.hidden) return;
     if (chat.open) {
       try {
         const fresh = await hubApi(`c/${chat.open.id}/messages?after=${chat.lastId || 0}`);
@@ -949,7 +954,7 @@ html.sb-side-on .sb-andi{display:none}
   }
   function schedule() {
     clearInterval(chat.timer);
-    if (andi.classList.contains('sb-on')) chat.timer = setInterval(poll, chat.open ? 4000 : 20000);
+    if (andi && chatShown()) chat.timer = setInterval(poll, chat.open ? 4000 : 20000);
   }
   // Commands in the panel: /bookmark and /task act on the open thread (or keep the conversation); the others, and
   // /search, open the expanded chat, which has them all.
@@ -1094,7 +1099,13 @@ html.sb-side-on .sb-andi{display:none}
   const utilEl = (u) => (u ? (typeof u.el === 'function' ? u.el() : u.el) : null);
   const remember = (id) => { try { localStorage.setItem(SIDE_KEY, id || ''); } catch (e) { /* private window */ } };
   // (on a phone the panel covers the screen, so a page there always starts with it closed)
-  const remembered = () => { if (window.matchMedia('(max-width: 640px)').matches) return ''; try { return localStorage.getItem(SIDE_KEY) || ''; } catch (e) { return ''; } };
+  // Nothing remembered yet: the Chat tab, so the chat is open on a first visit. Closing remembers '-' (closed).
+  const remembered = () => {
+    if (window.matchMedia('(max-width: 640px)').matches) return '';
+    let v = null;
+    try { v = localStorage.getItem(SIDE_KEY); } catch (e) { /* private window */ }
+    return v === null || v === '' ? 'chat' : v === '-' ? '' : v;
+  };
   function sideTabs() {
     const bm = { id: 'bookmarks', label: () => T[lang()].bookmarks, accent: '#a77ed6', render: renderSideBookmarks };
     return [...extraTabs.filter((x) => x.first), bm, ...utils, ...extraTabs.filter((x) => !x.first)];
@@ -1144,6 +1155,7 @@ html.sb-side-on .sb-andi{display:none}
     document.documentElement.classList.add('sb-side-on');
     remember(id);
     renderUtils();
+    if (andi) schedule();
     try { tab.onShow?.(); } catch (e) { /* the app's own */ }
     return true;
   }
@@ -1154,8 +1166,9 @@ html.sb-side-on .sb-andi{display:none}
     side.hidden = true;
     sideBody.replaceChildren();
     document.documentElement.classList.remove('sb-side-on');
-    if (!keep) remember('');
+    if (!keep) remember('-');
     renderUtils();
+    if (andi) schedule();
   }
   function mountSide() {
     side = document.createElement('aside');
@@ -1207,6 +1220,12 @@ html.sb-side-on .sb-andi{display:none}
     badge.className = 'sb-andi-n';
     badge.hidden = true;
     andi.querySelector('.sb-andi-btn').appendChild(badge);
+    // The chat lives in the side panel, as its first tab (open by default); ANDi keeps the bubble.
+    if (chatHere()) {
+      extraTabs = extraTabs.filter((x) => x.id !== 'chat');
+      extraTabs.unshift({ id: 'chat', label: () => T[lang()].chat, accent: '#f0c84b', icon: ICON.chat, el: () => panel, first: true,
+        onShow: () => { if (chat.open) renderConv(true); else { renderList(); loadConvs().then(() => { if (sideCur === 'chat' && !chat.open) renderList(); }); } } });
+    }
     renderUtils();
     panel.addEventListener('click', (e) => {
       if (e.target.closest?.('.sb-ubody')) return; // inside an app's tool: the app's own
@@ -1272,7 +1291,7 @@ html.sb-side-on .sb-andi{display:none}
     });
     panel.addEventListener('submit', (e) => { if (e.target.closest('.sb-ubody')) return; e.preventDefault(); sendMsg(e.target); });
     // the unread count on ANDi, kept fresh while the page is in front
-    const tick = () => { if (document.visibilityState === 'visible' && !andi.classList.contains('sb-on')) loadConvs(); };
+    const tick = () => { if (document.visibilityState === 'visible' && !chatShown()) loadConvs(); };
     setTimeout(loadConvs, 1200);
     chat.badgeTimer = setInterval(tick, 60000);
     document.addEventListener('visibilitychange', tick);
@@ -1301,7 +1320,10 @@ html.sb-side-on .sb-andi{display:none}
     bub = andi.querySelector('.sb-bub'); input = andi.querySelector('.sb-bub-in'); sug = andi.querySelector('.sb-sug'); toChip = andi.querySelector('.sb-bub-to');
     const btn = andi.querySelector('.sb-andi-btn');
     const paintBtn = () => { btn.title = T[lang()].andi; btn.setAttribute('aria-label', T[lang()].andi); input.setAttribute('aria-label', input.placeholder); };
-    btn.addEventListener('click', () => setOpen(!andi.classList.contains('sb-on')));
+    btn.addEventListener('click', () => {
+      if (chatHere() && sideCur !== 'chat') { openSide('chat'); setOpen(true); return; } // ANDi brings the chat back
+      setOpen(!andi.classList.contains('sb-on'));
+    });
     input.addEventListener('focus', () => andi.classList.add('sb-on'));
     input.addEventListener('input', () => { sel = 0; paintBubRot(); suggest(); });
     setInterval(() => { if (!document.hidden) rollHints(); }, 3200);
@@ -1331,7 +1353,7 @@ html.sb-side-on .sb-andi{display:none}
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault(); setOpen(true);
     });
-    new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (andi.classList.contains('sb-on')) (chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (chatShown()) (chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     paintTarget(); paintBtn(); paintSearchClass();
     // Out of the way of the app's modals (projects' task drawer + scrim, any open <dialog>), so their buttons stay free.
     const MODAL = '.scrim, dialog[open]:not(.sb-dlg), [aria-modal="true"]:not([hidden])';
