@@ -26,15 +26,22 @@
  *                              to people. (An fn that returns nothing is called once, on Enter.)
  *   studioBar.formatMessage(text), studioBar.itemCard(item)   the chat's message formatting and attachment cards,
  *                              for the hub's chat pages
- *   studioBar.setUtilities([{ id, label, accent, el, onShow }])   the app's own tools (Links, Pinned, Tree…), shown as
- *                              buttons between ANDi's chat panel and ANDi. A click shows the tool in the chat panel's
- *                              place (el: the element, or a function returning it, moved in while shown and put back
- *                              after; onShow runs as it opens). With el set, <html> gets the class sb-tools, so the
- *                              app can hide its own side column. { onClick } alone just calls onClick.
+ *   studioBar.setUtilities([{ id, label, accent, icon, el, onShow }])   the app's own tools (Links, Pinned, Tree…),
+ *                              shown as icons in the top bar, left of the profile, after Bookmarks (built in). A click
+ *                              opens the tool in the side panel at the right of the window; a click on the open one
+ *                              closes it. (el: the element, or a function returning it, moved in while shown and put
+ *                              back after; onShow runs as it opens; icon: an <svg>, else one is picked by id.) With el
+ *                              set, <html> gets the class sb-tools, so the app can hide its own side column.
+ *                              { onClick } alone just calls onClick.
+ *   studioBar.addPanelTab({ id, label, accent, icon, el | render(body) }, { first })   one more tab in the side panel
+ *   studioBar.openPanel(id), studioBar.closePanel(), studioBar.panelTab()   open on a tab / close / the open tab's id
+ * The side panel is docked: while it is open <html> has sb-side-on and the page's body gets padding-right, so the
+ * page moves over rather than hiding under it (on a phone it covers the screen). The last open tab is remembered in
+ * this browser and opens again on the next page.
  * ANDi hides while the expanded chat is open, and wherever the app sets <html class="sb-no-andi"> (the hub's chat page).
  * It also hides while the app shows a modal (a .scrim, an open <dialog>, or [aria-modal="true"]), so it never covers
  * the modal's buttons (<html> gets sb-modal meanwhile).
- *   studioBar.showUtility(id)  opens that tool in the panel (true if it could)
+ *   studioBar.showUtility(id)  opens that tool in the side panel (true if it could)
  * The language follows <html lang>.
  *
  * ANDi sits in the bottom-right corner of every app, with a bubble: type to search the app, or @ to write to a
@@ -71,7 +78,7 @@
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
       signOut: 'Sign out', signIn: 'Sign in', all: 'All tools',
       chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
-      star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat',
+      star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat', close: 'Close',
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
       attach: 'Attach', attachTitle: 'Attach', findItems: 'Find a task, project, topic…', pasteLink: 'Or paste a studio link (https://…andhitektura.com/…)',
@@ -93,7 +100,7 @@
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
       signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки',
       chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
-      star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот',
+      star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот', close: 'Затвори',
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
       attach: 'Прикачи', attachTitle: 'Прикачи', findItems: 'Најди задача, проект, тема…', pasteLink: 'Или залепи линк од студиото (https://…andhitektura.com/…)',
@@ -131,6 +138,10 @@
     mark: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
     task: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-1 5.5 3.5 3.5v1.5h-11V12.5L10 9z"/><path d="M12 14v6.5"/></svg>',
+    tree: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7" height="5" rx="1"/><rect x="14" y="10" width="7" height="5" rx="1"/><rect x="14" y="17" width="7" height="4.5" rx="1"/><path d="M6.5 8.5v11h7.5M6.5 12.5h7.5"/></svg>',
+    tool: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>',
     send: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1l1.8 6.4 9 1-9 1-1.8 6.4a.9.9 0 0 0 1.3 1z"/></svg>',
   };
 
@@ -335,12 +346,41 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-util:hover{border-color:var(--sb-accent,#e1e1e1)}
 .sb-util:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
 @media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
-@media print{.sb-andi{display:none}}
+@media print{.sb-andi,.sb-side,.sb-tbar{display:none}}
+.sb-tbar{display:inline-flex;align-items:center;gap:2px;flex:none}
+.sb-tbar .sb-icon{position:relative}
+.sb-tbar .sb-icon:hover{color:var(--sb-accent,#e1e1e1)}
+.sb-tbar .sb-icon[aria-pressed="true"]{color:var(--sb-accent,#e1e1e1);background:#2c2c2c}
+.sb-tbar .sb-icon[aria-pressed="true"]::after{content:'';position:absolute;left:9px;right:9px;bottom:1px;height:2px;border-radius:2px;background:var(--sb-accent,#e1e1e1)}
+:root{--sb-side-w:360px}
+html.sb-side-on body{box-sizing:border-box;padding-right:var(--sb-side-w)}
+html.sb-side-on .sb-andi{right:calc(var(--sb-side-w) + 12px)}
+.sb-side{position:fixed;z-index:34;top:0;right:0;bottom:0;box-sizing:border-box;width:var(--sb-side-w);display:flex;flex-direction:column;background:var(--bg,#232323);color:var(--ink,#e1e1e1);border-left:2px solid var(--sb-accent,#555);box-shadow:-12px 0 32px rgb(0 0 0 / .25);font-family:inherit;font-size:14px;line-height:1.4;text-align:left}
+.sb-side[hidden]{display:none}
+.sb-sh{display:flex;align-items:center;gap:2px;padding:6px 6px 0 8px;border-bottom:1.5px solid var(--line,#333);flex:none}
+.sb-stabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.sb-stab{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:9px 10px 8px;margin-bottom:-1.5px;border-bottom:2px solid transparent;color:var(--mute,#a0a0a0);font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.sb-stab::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sb-accent,#e1e1e1);flex:none}
+.sb-stab:hover{color:var(--ink,#e1e1e1)}
+.sb-stab[aria-selected="true"]{color:var(--ink,#e1e1e1);border-bottom-color:var(--sb-accent,#e1e1e1)}
+.sb-stab:focus-visible{outline:2px solid #f0c84b;outline-offset:-2px}
+.sb-side .sb-ib{color:var(--mute,#a0a0a0)}
+.sb-side .sb-ib:hover{background:var(--line,#2c2c2c);color:var(--ink,#e1e1e1)}
+.sb-sbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.sb-sbody>*{flex:1;min-height:0;overflow:auto;opacity:1!important;visibility:visible!important}
+.sb-sbody>.sb-pl{padding:6px 10px}
+@media (max-width:640px){
+:root{--sb-side-w:100vw}
+html.sb-side-on body{padding-right:0;overflow:hidden}
+html.sb-side-on .sb-andi{display:none}
+.sb-side{border-left:0;box-shadow:none}
+.sb-tbar .sb-icon{width:30px;height:30px}
+}
 @media (max-width:640px){.sb-prof .sb-pname,.sb-prof .sb-chev{display:none}.sb-prof{padding:3px}}
 `;
 
   let user = null, items = [], askedAccess = false, langFn = null, searchFn = null, utils = [];
-  let appsBox, wrap, prof, popProf;
+  let appsBox, wrap, prof, popProf, tbar, side, sideTabsEl, sideBody, sideCur = null, sideShown = null, extraTabs = [];
 
   const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const visible = () => APPS.filter((a) => staff || !a.staff || a.id === current);
@@ -698,7 +738,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
   // opens in the panel (read, reply) or in a window of its own (the hub's chat.html). Polls while open.
   const HUB_URL = 'https://hub.andhitektura.com';
   const chat = { convs: null, people: null, me: null, open: null, msgs: [], timer: 0, badgeTimer: 0, failed: false, pending: null, view: 'chat', pick: null, thread: null, lastId: 0 };
-  let panel, utilsBox, badge;
+  let panel, badge;
   const popoutUrl = (id) => `${HUB || ''}/chat?embed=1${lang() === 'mk' ? '&lang=mk' : ''}${id ? '#' + id : ''}`;
   // Expanding the chat: the hub's chat.html in a popup over the page (a <dialog>), as the team popups on
   // andhitektura.com open: dark backdrop, the card rising in, a round close. Kept once made, so it opens fast again.
@@ -1046,93 +1086,128 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
   async function bookmarkMsg(m) {
     try { await hubApi('bookmarks', { item: messageItem(m, chat.open) }); toast(T[lang()].bookmarked); logAct(m, 'bookmark'); } catch (e) { toast(T[lang()].failed); }
   }
-  async function renderBookmarks() {
-    const t = T[lang()];
-    const head = `<div class="sb-ph"><button type="button" class="sb-ib" data-act="tochat" title="${esc(t.back)}" aria-label="${esc(t.back)}">${ICON.back}</button><b>${esc(t.bookmarks)}</b></div>`;
-    panel.innerHTML = head + `<div class="sb-pl"><p class="sb-pnote">…</p></div>`;
-    let list;
-    try { list = await hubApi('bookmarks'); } catch (e) {
-      panel.innerHTML = head + `<div class="sb-pl"><p class="sb-pnote">${esc(t.noHub)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a></p></div>`;
-      return;
-    }
-    if (chat.view !== 'bookmarks') return;
-    panel.innerHTML = head + `<div class="sb-pl">${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
-      : `<p class="sb-pnote">${esc(t.noBookmarks)}</p>`}</div>`;
-  }
-  // The app's tools (Links, Pinned, Tree…) open in the panel's place: the app's own element, moved in while shown.
-  let utilShown = null; // { el, mark }: the element in the panel, and the comment marking where it came from
+  // The side panel: docked at the right of the window, one tab at a time. Bookmarks is built in, then the app's tools
+  // (Links, Pinned, Tree…, their own elements moved in while shown), plus any tab added with addPanelTab.
+  const SIDE_KEY = 'sb-side';
+  const TOOL_ICON = { bookmarks: 'mark', links: 'link', link: 'link', pins: 'pin', pinned: 'pin', tree: 'tree' };
+  const labelOf = (x) => (typeof x.label === 'function' ? x.label() : x.label);
   const utilEl = (u) => (u ? (typeof u.el === 'function' ? u.el() : u.el) : null);
+  const remember = (id) => { try { localStorage.setItem(SIDE_KEY, id || ''); } catch (e) { /* private window */ } };
+  // (on a phone the panel covers the screen, so a page there always starts with it closed)
+  const remembered = () => { if (window.matchMedia('(max-width: 640px)').matches) return ''; try { return localStorage.getItem(SIDE_KEY) || ''; } catch (e) { return ''; } };
+  function sideTabs() {
+    const bm = { id: 'bookmarks', label: () => T[lang()].bookmarks, accent: '#a77ed6', render: renderSideBookmarks };
+    return [...extraTabs.filter((x) => x.first), bm, ...utils, ...extraTabs.filter((x) => !x.first)];
+  }
+  const findTab = (id) => sideTabs().find((x) => x.id === id);
+  const iconOf = (x) => x.icon || ICON[TOOL_ICON[x.id]] || ICON.tool;
   function putUtilBack() {
-    if (!utilShown) return;
-    const { el, mark } = utilShown;
+    if (!sideShown) return;
+    const { el, mark } = sideShown;
     if (mark.parentNode) mark.replaceWith(el); else el.remove();
-    utilShown = null;
+    sideShown = null;
   }
-  function renderUtil() {
-    const u = utils[chat.util], el = utilEl(u);
-    if (!el) { chat.view = 'chat'; return showView('chat'); }
-    const t = T[lang()];
-    const name = typeof u.label === 'function' ? u.label() : u.label;
-    if (!utilShown || utilShown.el !== el) {
-      putUtilBack();
-      const mark = document.createComment('studio-bar: ' + (u.id || ''));
+  function renderUtils() {
+    if (utils.some((u) => u.el)) document.documentElement.classList.add('sb-tools'); // only adds, as sb-search
+    if (!tbar) return;
+    tbar.innerHTML = sideTabs().map((x) => `<button type="button" class="sb-icon" data-tab="${esc(x.id)}" aria-pressed="${sideCur === x.id}" title="${esc(labelOf(x))}" aria-label="${esc(labelOf(x))}" style="--sb-accent:${esc(x.accent || '#e1e1e1')}">${iconOf(x)}</button>`).join('');
+    if (sideCur) paintSideHead();
+  }
+  function paintSideHead() {
+    const t = T[lang()], tabs = sideTabs().filter((x) => x.el || x.render);
+    side.style.setProperty('--sb-accent', findTab(sideCur)?.accent || '#555');
+    sideTabsEl.innerHTML = tabs.map((x) => `<button type="button" class="sb-stab" role="tab" data-tab="${esc(x.id)}" aria-selected="${sideCur === x.id}" style="--sb-accent:${esc(x.accent || '#e1e1e1')}">${esc(labelOf(x))}</button>`).join('');
+    const x = side.querySelector('[data-act="sclose"]');
+    x.title = t.close; x.setAttribute('aria-label', t.close);
+  }
+  function openSide(id) {
+    const tab = findTab(id);
+    if (!tab) return false;
+    if (!tab.el && !tab.render) { if (tab.onClick) { tab.onClick(); return true; } return false; }
+    const el = tab.el ? utilEl(tab) : null;
+    if (tab.el && !el) return false;
+    if (!side) mountSide();
+    if (!sideShown || sideShown.el !== el) putUtilBack();
+    sideCur = id;
+    sideBody.replaceChildren();
+    if (el) {
+      const mark = document.createComment('studio-bar: ' + id);
       el.before(mark);
-      utilShown = { el, mark };
+      sideShown = { el, mark };
+      sideBody.appendChild(el);
+      el.inert = false;
+      el.hidden = false;
+    } else {
+      try { tab.render(sideBody); } catch (e) { /* the tab's own */ }
     }
-    panel.classList.add('sb-uv');
-    panel.style.setProperty('--sb-accent', u.accent || '#e1e1e1');
-    panel.innerHTML = `<div class="sb-ph"><span class="sb-udot"></span><b>${esc(name)}</b>`
-      + `<button type="button" class="sb-ib" data-act="tochat" title="${esc(t.closeTool)}" aria-label="${esc(t.closeTool)}">${ICON.x}</button></div><div class="sb-ubody"></div>`;
-    panel.querySelector('.sb-ubody').appendChild(el);
-    el.inert = false;
-    el.hidden = false;
+    side.hidden = false;
+    document.documentElement.classList.add('sb-side-on');
+    remember(id);
     renderUtils();
-  }
-  function showUtil(i) {
-    if (!utilEl(utils[i])) return false;
-    chat.view = 'util'; chat.util = i; chat.pick = null;
-    if (!andi.classList.contains('sb-on')) setOpen(true); else renderUtil();
-    try { utils[i].onShow?.(); } catch (e) { /* the app's own */ }
+    try { tab.onShow?.(); } catch (e) { /* the app's own */ }
     return true;
   }
-  function showView(v) {
-    if (v !== 'util') { putUtilBack(); panel.classList.remove('sb-uv'); panel.style.removeProperty('--sb-accent'); }
-    chat.view = v;
-    chat.pick = null;
+  function closeSide(keep) {
+    if (!side || !sideCur) return;
+    putUtilBack();
+    sideCur = null;
+    side.hidden = true;
+    sideBody.replaceChildren();
+    document.documentElement.classList.remove('sb-side-on');
+    if (!keep) remember('');
     renderUtils();
-    if (v === 'util') renderUtil();
-    else if (v === 'bookmarks') renderBookmarks();
-    else if (chat.open) renderConv(true);
+  }
+  function mountSide() {
+    side = document.createElement('aside');
+    side.className = 'sb-side';
+    side.hidden = true;
+    side.innerHTML = `<div class="sb-sh"><div class="sb-stabs" role="tablist"></div><button type="button" class="sb-ib" data-act="sclose">${ICON.x}</button></div><div class="sb-sbody" role="tabpanel"></div>`;
+    sideTabsEl = side.querySelector('.sb-stabs');
+    sideBody = side.querySelector('.sb-sbody');
+    document.body.appendChild(side);
+    side.querySelector('.sb-sh').addEventListener('click', (e) => {
+      if (e.target.closest('[data-act="sclose"]')) return closeSide();
+      const b = e.target.closest('[data-tab]');
+      if (b && b.dataset.tab !== sideCur) openSide(b.dataset.tab);
+    });
+    sideBody.addEventListener('click', (e) => {
+      if (sideCur !== 'bookmarks') return; // an app's tool: the app's own
+      const unmark = e.target.closest('[data-unmark]');
+      if (unmark) hubApi(`bookmarks/${unmark.dataset.unmark}/delete`, {}).then(() => sideCur === 'bookmarks' && renderSideBookmarks(sideBody)).catch(() => {});
+    });
+    side.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); closeSide(); tbar?.querySelector('[aria-pressed]')?.focus(); } });
+  }
+  async function renderSideBookmarks(body) {
+    const t = T[lang()];
+    body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">…</p></div>`;
+    let list;
+    try { list = await hubApi('bookmarks'); } catch (e) {
+      if (sideCur === 'bookmarks') body.innerHTML = `<div class="sb-pl"><p class="sb-pnote">${esc(t.noHub)} · <a href="${HUB_URL}/" target="_blank" rel="noopener">${esc(t.openHub)}</a></p></div>`;
+      return;
+    }
+    if (sideCur !== 'bookmarks') return;
+    body.innerHTML = `<div class="sb-pl">${list.length ? list.map((b) => `<div class="sb-bm">${itemCard(b.item)}<button type="button" class="sb-ib" data-unmark="${b.id}" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>`).join('')
+      : `<p class="sb-pnote">${esc(t.noBookmarks)}</p>`}</div>`;
+  }
+  // The chat panel above ANDi only ever shows the chat now; the old tool views fall back to it.
+  function showView(v) {
+    chat.view = 'chat';
+    chat.pick = null;
+    if (chat.open) renderConv(true);
     else renderList();
   }
 
-  function renderUtils() {
-    if (!utilsBox) return;
-    utilsBox.hidden = false;
-    if (utils.some((u) => u.el)) document.documentElement.classList.add('sb-tools'); // only adds, as sb-search
-    const cur = (i) => (chat.view === 'util' && chat.util === i ? ' sb-cur' : '');
-    utilsBox.innerHTML = `<button type="button" class="sb-util${chat.view === 'bookmarks' ? ' sb-cur' : ''}" data-u="bookmarks" style="--sb-accent:#a77ed6">${esc(T[lang()].bookmarks)}</button>`
-      + utils.map((u, i) => `<button type="button" class="sb-util${cur(i)}" data-u="${i}" style="--sb-accent:${esc(u.accent || '#e1e1e1')}">${esc(typeof u.label === 'function' ? u.label() : u.label)}</button>`).join('');
-  }
   function mountPanel() {
     const stack = document.createElement('div');
     stack.className = 'sb-stack';
-    stack.innerHTML = '<section class="sb-panel" aria-live="polite"></section><div class="sb-utils" hidden></div>';
+    stack.innerHTML = '<section class="sb-panel" aria-live="polite"></section>';
     andi.appendChild(stack);
     panel = stack.querySelector('.sb-panel');
-    utilsBox = stack.querySelector('.sb-utils');
     badge = document.createElement('span');
     badge.className = 'sb-andi-n';
     badge.hidden = true;
     andi.querySelector('.sb-andi-btn').appendChild(badge);
     renderUtils();
-    utilsBox.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-u]');
-      if (b && b.dataset.u === 'bookmarks') { showView(chat.view === 'bookmarks' ? 'chat' : 'bookmarks'); return; }
-      const i = b ? Number(b.dataset.u) : -1, u = utils[i];
-      if (u && u.el) { if (chat.view === 'util' && chat.util === i) showView('chat'); else showUtil(i); return; }
-      if (u && u.onClick) { setOpen(false); u.onClick(); }
-    });
     panel.addEventListener('click', (e) => {
       if (e.target.closest?.('.sb-ubody')) return; // inside an app's tool: the app's own
       const fav = e.target.closest('[data-fav]');
@@ -1141,8 +1216,6 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
         const row = fav.closest('.sb-row');
         return toggleFav(Number(row.dataset.conv) || null, row.dataset.email, fav.dataset.fav === '1');
       }
-      const unmark = e.target.closest('[data-unmark]');
-      if (unmark) { hubApi(`bookmarks/${unmark.dataset.unmark}/delete`, {}).then(renderBookmarks).catch(() => {}); return; }
       const mact = e.target.closest('[data-mact]');
       if (mact) {
         const id = Number(mact.dataset.m);
@@ -1212,9 +1285,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     andi.classList.toggle('sb-on', on);
     andi.querySelector('.sb-andi-btn').setAttribute('aria-expanded', String(on));
     if (on) {
-      if (chat.view === 'util') renderUtil();
-      else if (chat.view === 'bookmarks') renderBookmarks();
-      else if (chat.open) renderConv(true); else { renderList(); loadConvs().then(renderList); }
+      if (chat.open) renderConv(true); else { renderList(); loadConvs().then(renderList); }
       if (!chat.open && chat.view === 'chat') input.focus();
     } else { sug.hidden = true; andi.classList.remove('sb-sugon'); input.blur(); }
     schedule();
@@ -1260,7 +1331,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault(); setOpen(true);
     });
-    new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (andi.classList.contains('sb-on')) (chat.view === 'util' ? renderUtil() : chat.view === 'bookmarks' ? renderBookmarks() : chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (andi.classList.contains('sb-on')) (chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     paintTarget(); paintBtn(); paintSearchClass();
     // Out of the way of the app's modals (projects' task drawer + scrim, any open <dialog>), so their buttons stay free.
     const MODAL = '.scrim, dialog[open]:not(.sb-dlg), [aria-modal="true"]:not([hidden])';
@@ -1326,7 +1397,15 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       popProf = document.createElement('div');
       popProf.className = 'sb-pop';
       popProf.hidden = true;
-      profSlot.replaceWith(prof);
+      // the side panel's tabs, as icons left of the profile
+      tbar = document.createElement('span');
+      tbar.className = 'sb-tbar';
+      tbar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        if (sideCur === btn.dataset.tab) closeSide(); else openSide(btn.dataset.tab);
+      });
+      profSlot.replaceWith(tbar, prof);
       document.body.appendChild(popProf);
       popup(prof, popProf, renderProfile, 'right');
       popProf.addEventListener('click', (e) => {
@@ -1347,7 +1426,9 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       if (open) { e.stopPropagation(); open.close(true); }
     }, true);
     mountAndi();
-    new MutationObserver(() => { renderSwitch(); renderProfile(); fit(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    renderUtils();
+    if (remembered() && findTab(remembered())) openSide(remembered()); // the tab left open on the last page
+    new MutationObserver(() => { renderSwitch(); renderProfile(); fit(); renderUtils(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
 
   window.studioBar = {
@@ -1360,10 +1441,20 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     itemCard,
     setUtilities(list) {
       utils = Array.isArray(list) ? list.filter((u) => u && u.label) : [];
-      if (chat.view === 'util' && !utilEl(utils[chat.util]) && panel) showView('chat');
+      if (sideCur && !findTab(sideCur)) closeSide(true);
       renderUtils();
+      if (!sideCur && remembered() && findTab(remembered())) openSide(remembered()); // the tab left open on the last page
     },
-    showUtility(id) { const i = utils.findIndex((u) => u.id === id); return i >= 0 && !!andi && showUtil(i); },
+    showUtility(id) { return openSide(id); },
+    addPanelTab(tab, opts) {
+      if (!tab || !tab.id || !tab.label) return;
+      extraTabs = extraTabs.filter((x) => x.id !== tab.id).concat({ ...tab, first: !!opts?.first });
+      renderUtils();
+      if (!sideCur && remembered() === tab.id) openSide(tab.id);
+    },
+    openPanel(id) { return openSide(id); },
+    closePanel() { closeSide(); },
+    panelTab() { return sideCur; },
   };
   window.studioSwitch = window.studioBar; // the old name, for apps not yet updated
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
