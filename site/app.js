@@ -5,7 +5,7 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const ICON = {
-  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4-1-6zM12 13v8"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>', // the bookmark (was a pin)
   tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -284,7 +284,7 @@ async function route() {
 function actionButtons(k) {
   const pinned = pins.includes(String(k));
   return `<span class="acts">
-    <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pinned}" title="Закачи во сесија">${ICON.pin}</button>
+    <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pinned}" title="Обележи">${ICON.pin}</button>
     <button class="act" data-act="tree" data-k="${esc(k)}" title="Истражи врски">${ICON.tree}</button>
     <button class="act" data-act="link" data-k="${esc(k)}" title="Копирај линк">${ICON.link}</button>
   </span>`;
@@ -648,106 +648,51 @@ function renderLinks() {
     ${out.length ? `<ul class="link-list">${out.sort((a, b) => byOrder(a[1], b[1])).map(([k, t]) => row(t, viaOf(k) && 'од ' + viaOf(k))).join('')}</ul>` : '<p class="hint">Нема упатувања надвор од оваа белешка.</p>'}`;
 }
 
-// ---------- pins (session memory) ----------
-
-let pins = session.get('pins', []).map(fromStored).filter(Boolean);
-const savePins = () => session.set('pins', pins.map(toStored));
-
-function togglePin(k) {
-  k = String(k);
-  pins = pins.includes(k) ? pins.filter((x) => x !== k) : [...pins, k];
-  savePins();
-  syncPins();
-  toast(pins.includes(k) ? 'Закачено' : 'Откачено');
-}
-function syncPins() {
-  for (const b of $$('[data-act="pin"]')) b.setAttribute('aria-pressed', pins.includes(b.dataset.k));
-  renderPins();
-}
-/** What the small card's frame shows: the член's number, or the act's number. */
-function pinFrame(k) {
+// ---------- bookmarks (were "pins") ----------
+// The bookmark button on a note adds it to Bookmarks, the side panel's tab (studio-bar.js keeps the list: per person in
+// the hub; on the public codes site, in this browser). There a bookmark can be linked to a project, and "Copy all"
+// copies the bookmarked notes' text (setBookmarkText). `pins` is this site's bookmarked notes, for the buttons' state.
+const BM_APP = 'codes';
+let pins = [];
+function noteItem(k) {
   const n = noteOf(k);
-  const { anchor } = split(k);
-  const m = (anchor ? anchorLabel(anchor) : n.label).match(/^(?:Член|Точка|Амандман|Прилог)\s+(.+)$/i);
-  if (m) return m[1];
-  const a = actOf(n);
-  return a ? a.c.split('-').pop() : '·';
-}
-
-const openPins = new Set(session.get('pinsOpen', [])); // cards that are unfolded, by file name; the rest stay small
-
-function pinBodyHtml(k) {
-  return `<div class="pc-acts">${actionButtons(k)}</div><div class="pc-text"><p class="hint">Се вчитува…</p></div>`;
-}
-async function fillPinBody(card) {
-  const k = card.dataset.k;
-  const { secs, more } = previewSections(k, await sectionsOf(k));
-  const box = $('.pc-text', card);
-  if (box) box.innerHTML = normHtml(secs) + (more ? `<p class="hint"><a href="${hrefOf(k)}">Целиот акт →</a></p>` : '');
-}
-// A pin linked to a project (studio-bar.js: ANDi's box asks which one; the project's Pinned tab in projects shows it).
-function linkPin(k) {
-  const n = noteOf(k);
-  const item = { kind: 'note', app: 'codes', ref: toStored(k), title: String(citationOf(k) || shortLabel(k)).slice(0, 120), subtitle: contextOf(n),
+  return { kind: 'note', app: BM_APP, ref: toStored(k), title: String(citationOf(k) || shortLabel(k)).slice(0, 120), subtitle: contextOf(n),
     url: location.origin + location.pathname + hrefOf(k) };
-  if (!window.studioBar?.linkToProject?.(item)) toast('…');
 }
-
-function togglePinOpen(k) {
-  const card = $(`.pin-card[data-k="${CSS.escape(k)}"]`);
-  if (!card) return;
-  const open = card.classList.toggle('open');
-  $('.pc-toggle', card).setAttribute('aria-expanded', open);
-  if (open) {
-    openPins.add(toStored(k));
-    $('.pc-body', card).innerHTML = pinBodyHtml(k);
-    fillPinBody(card);
-  } else openPins.delete(toStored(k));
-  session.set('pinsOpen', [...openPins]);
+async function togglePin(k) {
+  const bar = window.studioBar;
+  if (!bar?.toggleBookmark) return;
+  try { await bar.toggleBookmark(noteItem(String(k))); } catch (e) { toast('Обележувањето не успеа'); }
 }
-
-function renderPins() {
-  const box = $('#pins');
-  const meta = $('#pins-meta');
-  meta.textContent = pins.length || '';
-  meta.classList.toggle('pn-count', pins.length > 0);
-  if (!pins.length) {
-    box.innerHTML = `<p class="hint">Закачи членови со ${ICON.pin} за да ги имаш на едно место додека работиш. Стрелката ја отвора картичката, а кликот врз неа го отвора целиот член. Се чуваат додека е отворен овој таб.</p>`;
-    return;
-  }
-  box.innerHTML = `<div class="panel-head">
-      <button class="btn" data-act="copy-pins">${ICON.copy} Копирај сè</button>
-      <button class="btn ghost" data-act="clear-pins">Исчисти</button>
-    </div>
-    <ol class="pin-list">${pins.map((k) => {
-      const n = noteOf(k);
-      const open = openPins.has(toStored(k));
-      return `<li class="pin-card${open ? ' open' : ''}" data-k="${esc(k)}">
-        <div class="pc-row">
-          <a class="pc-link" href="${hrefOf(k)}" title="${esc(citationOf(k))}">
-            <span class="pm-frame">${esc(pinFrame(k))}</span>
-            <span class="pm-card"><span class="pt-dot ${statusClass(n)}"></span>
-              <span class="pm-title">${esc(shortLabel(k))}</span><span class="pm-sub">${esc(contextOf(n))}</span>${catHtml(n, 'cat pm-cat')}</span>
-          </a>
-          <button class="act pm-x pm-link" type="button" data-act="link-pin" data-k="${esc(k)}" title="Поврзи со проект" aria-label="Поврзи со проект">${ICON.link}</button>
-          <button class="act pm-x" type="button" data-act="pin" data-k="${esc(k)}" aria-pressed="true" title="Откачи" aria-label="Откачи">${ICON.x}</button>
-          <button class="pc-toggle" type="button" data-act="toggle-pin" data-k="${esc(k)}" aria-expanded="${open}" title="Прикажи го текстот" aria-label="Прикажи го текстот"></button>
-        </div>
-        <div class="pc-body">${open ? pinBodyHtml(k) : ''}</div>
-      </li>`;
-    }).join('')}</ol>`;
-  for (const card of $$('.pin-card.open', box)) fillPinBody(card);
+function syncPins(list) {
+  if (list) pins = list.filter((b) => b.item?.app === BM_APP && b.item?.kind === 'note').map((b) => fromStored(b.item.ref)).filter((k) => k != null).map(String);
+  for (const b of $$('[data-act="pin"]')) b.setAttribute('aria-pressed', pins.includes(b.dataset.k));
 }
-
-async function copyPins() {
-  const parts = [];
-  for (const k of pins) {
+function hookBookmarks() {
+  const bar = window.studioBar;
+  if (!bar?.onBookmarks) return;
+  bar.onBookmarks(syncPins);
+  bar.setBookmarkText(async (item) => {
+    if (item.app !== BM_APP || item.kind !== 'note') return null;
+    const k = fromStored(item.ref);
+    if (k == null || !noteOf(k)) return null;
     const { secs } = previewSections(k, await sectionsOf(k, { norm: true }));
-    parts.push(`${citationOf(k)}\n${plainText(normHtml(secs))}`);
+    return `${citationOf(k)}\n${plainText(normHtml(secs))}`;
+  });
+  // pins from before (kept for the session in this tab) become bookmarks, once
+  const old = session.get('pins', []);
+  if (old.length) {
+    session.set('pins', []);
+    session.set('pinsOpen', []);
+    (async () => {
+      for (const x of old) {
+        const k = fromStored(x);
+        if (k != null && noteOf(k)) try { await bar.addBookmark(noteItem(String(k))); } catch (e) { /* the hub can't be reached */ }
+      }
+    })();
   }
-  await copyText(parts.join('\n\n'));
-  toast(`Копирани: ${pins.length}`);
 }
+if (window.studioBar) hookBookmarks(); else document.addEventListener('DOMContentLoaded', hookBookmarks);
 
 // ---------- research tree ----------
 
@@ -807,7 +752,7 @@ function treeNode(k, ancestors, rel) {
       ${rel ? `<span class="rel ${rel}" title="${rel === 'out' ? 'упатува на' : 'упатено од'}">${rel === 'out' ? '→' : '←'}</span>` : ''}
       <a class="wl" href="${hrefOf(k)}" data-k="${esc(k)}" title="${esc(citationOf(k))}">${treeLabel(k)}</a>
       ${cycle ? '<span class="cyc" title="Веќе е во оваа гранка">↻</span>' : `<span class="cnt">→${o} ←${i}</span>`}
-      <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pins.includes(k)}" title="Закачи">${ICON.pin}</button>
+      <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pins.includes(k)}" title="Обележи">${ICON.pin}</button>
       <button class="act" data-act="tree" data-k="${esc(k)}" title="Постави како корен">${ICON.tree}</button>
     </div>`;
   return li;
@@ -1248,10 +1193,6 @@ document.addEventListener('click', async (e) => {
     case 'expand': expandNode(b.closest('li.tn')); break;
     case 'copy-tree': await copyText(treeAsText()); toast('Дрвото е копирано'); break;
     case 'clear-tree': treeRoot = null; session.set('treeRoot', ''); renderTree(); break;
-    case 'copy-pins': await copyPins(); break;
-    case 'clear-pins': pins = []; savePins(); syncPins(); closePopovers(0); break;
-    case 'toggle-pin': togglePinOpen(k); break;
-    case 'link-pin': linkPin(k); break;
   }
 });
 
