@@ -685,6 +685,14 @@ async function fillPinBody(card) {
   const box = $('.pc-text', card);
   if (box) box.innerHTML = normHtml(secs) + (more ? `<p class="hint"><a href="${hrefOf(k)}">Целиот акт →</a></p>` : '');
 }
+// A pin linked to a project (studio-bar.js: ANDi's box asks which one; the project's Pinned tab in projects shows it).
+function linkPin(k) {
+  const n = noteOf(k);
+  const item = { kind: 'note', app: 'codes', ref: toStored(k), title: String(citationOf(k) || shortLabel(k)).slice(0, 120), subtitle: contextOf(n),
+    url: location.origin + location.pathname + hrefOf(k) };
+  if (!window.studioBar?.linkToProject?.(item)) toast('…');
+}
+
 function togglePinOpen(k) {
   const card = $(`.pin-card[data-k="${CSS.escape(k)}"]`);
   if (!card) return;
@@ -721,6 +729,7 @@ function renderPins() {
             <span class="pm-card"><span class="pt-dot ${statusClass(n)}"></span>
               <span class="pm-title">${esc(shortLabel(k))}</span><span class="pm-sub">${esc(contextOf(n))}</span>${catHtml(n, 'cat pm-cat')}</span>
           </a>
+          <button class="act pm-x pm-link" type="button" data-act="link-pin" data-k="${esc(k)}" title="Поврзи со проект" aria-label="Поврзи со проект">${ICON.link}</button>
           <button class="act pm-x" type="button" data-act="pin" data-k="${esc(k)}" aria-pressed="true" title="Откачи" aria-label="Откачи">${ICON.x}</button>
           <button class="pc-toggle" type="button" data-act="toggle-pin" data-k="${esc(k)}" aria-expanded="${open}" title="Прикажи го текстот" aria-label="Прикажи го текстот"></button>
         </div>
@@ -1242,6 +1251,7 @@ document.addEventListener('click', async (e) => {
     case 'copy-pins': await copyPins(); break;
     case 'clear-pins': pins = []; savePins(); syncPins(); closePopovers(0); break;
     case 'toggle-pin': togglePinOpen(k); break;
+    case 'link-pin': linkPin(k); break;
   }
 });
 

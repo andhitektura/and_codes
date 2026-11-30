@@ -692,6 +692,7 @@ select {
 .pc-link:hover .pm-frame { transform: translateX(-3px); border-color: var(--yellow); }
 .pc-link:hover .pm-card { background: var(--ink); }
 .pm-x { opacity: 0.4; width: 6mm; height: 6mm; }
+.pm-link svg { width: 4mm; height: 4mm; }
 .pin-card:hover .pm-x, .pm-x:focus-visible { opacity: 1; }
 /* the arrow: a button of its own, drawn heavy, so the card can be unfolded at a glance */
 .pc-toggle {
