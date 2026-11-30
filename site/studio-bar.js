@@ -378,6 +378,9 @@ html.sb-side-on body{padding-right:0;overflow:hidden}
 html.sb-side-on .sb-andi{display:none}
 .sb-side{border-left:0;box-shadow:none}
 .sb-tbar .sb-icon{width:30px;height:30px}
+.sb-stabs{flex-wrap:wrap;overflow:visible}
+.sb-stab{padding:8px 7px 7px;gap:5px;letter-spacing:.06em}
+.sb-stab::before{width:7px;height:7px}
 }
 @media (max-width:640px){.sb-prof .sb-pname,.sb-prof .sb-chev{display:none}.sb-prof{padding:3px}}
 `;
