@@ -35,6 +35,9 @@
  *                              { onClick } alone just calls onClick.
  *   studioBar.addPanelTab({ id, label, accent, icon, el | render(body) }, { first })   one more tab in the side panel
  *   studioBar.openPanel(id), studioBar.closePanel(), studioBar.panelTab()   open on a tab / close / the open tab's id
+ * Each tab in the side panel shows its icon before its name. The tools have no buttons in the top bar: the panel's
+ * tabs (and the keyboard shortcuts) open them. The panel is 460px wide and runs from under the top bar to ANDi;
+ * while it is open, ANDi's box below it lines up with its left edge.
  * The side panel floats over the page at the right, above ANDi, as a rounded card (<html> has sb-side-on while it is
  * open); the page stays where it is. The last open tab is remembered in
  * this browser and opens again on the next page.
@@ -211,6 +214,7 @@
 .sb-andi .sb-bub-in{all:unset;flex:1;min-width:0;width:auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px;line-height:1.3;color:#232323!important}
 .sb-andi .sb-bub-in::placeholder{color:#555;opacity:1}
 .sb-andi .sb-bub-in.sb-noph::placeholder{color:transparent}
+@media (min-width:641px){.sb-andi.sb-on .sb-bub{width:calc(var(--sb-side-w) - 68px)}.sb-andi .sb-bub-box{padding:13px 14px;border-radius:14px 14px 2px 14px}.sb-andi .sb-bub-in{font-size:15px}html .sb-side{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);height:calc(100vh - 192px);height:calc(100dvh - 192px)}}
 .sb-bub-to{flex:none;background:#232323;color:#e1e1e1;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .sb-sug{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#1c1c1c;border:2px solid #555;border-radius:12px;box-shadow:0 10px 32px rgb(0 0 0 / .5);color:#e1e1e1;font-size:14px;max-height:50vh;overflow:auto}
 .sb-sug[hidden]{display:none}
@@ -360,18 +364,18 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-keys dt{justify-self:start;white-space:pre}
 .sb-keys kbd{display:inline-block;min-width:12px;padding:2px 7px;border:1.5px solid #555;border-bottom-width:3px;border-radius:6px;background:#2c2c2c;color:#e1e1e1;font:inherit;font-size:12px;font-weight:700;text-align:center}
 .sb-keys dd{margin:0;color:#afafaf}
-.sb-tbar{display:inline-flex;align-items:center;gap:2px;flex:none}
+.sb-tbar{display:none!important}
 .sb-tbar .sb-icon{position:relative}
 .sb-tbar .sb-icon:hover{color:var(--sb-accent,#e1e1e1)}
 .sb-tbar .sb-icon[aria-pressed="true"]{color:var(--sb-accent,#e1e1e1);background:#2c2c2c}
 .sb-tbar .sb-icon[aria-pressed="true"]::after{content:'';position:absolute;left:9px;right:9px;bottom:1px;height:2px;border-radius:2px;background:var(--sb-accent,#e1e1e1)}
-:root{--sb-side-w:380px}
-.sb-side{position:fixed;z-index:34;right:max(16px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);box-sizing:border-box;width:var(--sb-side-w);max-width:calc(100vw - 24px);height:min(640px,calc(100vh - 180px));height:min(640px,calc(100dvh - 180px));display:flex;flex-direction:column;overflow:hidden;background:#1c1c1c;color:var(--ink,#e1e1e1);border:2px solid var(--sb-accent,#555);border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-family:inherit;font-size:14px;line-height:1.4;text-align:left}
+:root{--sb-side-w:460px}
+.sb-side{position:fixed;z-index:34;right:max(16px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 80px);box-sizing:border-box;width:var(--sb-side-w);max-width:calc(100vw - 24px);height:calc(100vh - 180px);height:calc(100dvh - 180px);display:flex;flex-direction:column;overflow:hidden;background:#1c1c1c;color:var(--ink,#e1e1e1);border:2px solid var(--sb-accent,#555);border-radius:14px;box-shadow:0 12px 36px rgb(0 0 0 / .5);font-family:inherit;font-size:14px;line-height:1.4;text-align:left}
 .sb-side[hidden]{display:none}
 .sb-sh{display:flex;align-items:center;gap:2px;padding:6px 6px 0 8px;border-bottom:1.5px solid var(--line,#333);flex:none}
 .sb-stabs{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .sb-stab{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:9px 10px 8px;margin-bottom:-1.5px;border-bottom:2px solid transparent;color:var(--mute,#a0a0a0);font-size:12px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.sb-stab::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sb-accent,#e1e1e1);flex:none}
+.sb-stab-i{display:inline-grid;place-items:center;flex:none;color:var(--sb-accent,#e1e1e1)}.sb-stab-i svg{width:15px;height:15px;display:block}
 .sb-stab:hover{color:var(--ink,#e1e1e1)}
 .sb-stab[aria-selected="true"]{color:var(--ink,#e1e1e1);border-bottom-color:var(--sb-accent,#e1e1e1)}
 .sb-stab:focus-visible{outline:2px solid #f0c84b;outline-offset:-2px}
@@ -1139,7 +1143,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
   function paintSideHead() {
     const t = T[lang()], tabs = sideTabs().filter((x) => x.el || x.render);
     side.style.setProperty('--sb-accent', findTab(sideCur)?.accent || '#555');
-    sideTabsEl.innerHTML = tabs.map((x) => `<button type="button" class="sb-stab" role="tab" data-tab="${esc(x.id)}" aria-selected="${sideCur === x.id}" style="--sb-accent:${esc(x.accent || '#e1e1e1')}">${esc(labelOf(x))}</button>`).join('');
+    sideTabsEl.innerHTML = tabs.map((x) => `<button type="button" class="sb-stab" role="tab" data-tab="${esc(x.id)}" aria-selected="${sideCur === x.id}" style="--sb-accent:${esc(x.accent || '#e1e1e1')}"><span class="sb-stab-i" aria-hidden="true">${iconOf(x)}</span>${esc(labelOf(x))}</button>`).join('');
     const x = side.querySelector('[data-act="sclose"]');
     x.title = t.close; x.setAttribute('aria-label', t.close);
   }
