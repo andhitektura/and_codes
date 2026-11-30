@@ -382,6 +382,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-util:focus-visible{outline:2px solid #f0c84b;outline-offset:2px}
 @media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
 @media print{.sb-andi,.sb-side,.sb-tbar,.sb-keys{display:none}}
+html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(var(--sb-vvh,100dvh) - 16px)}
+html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);margin:0 auto}
 .sb-bub.sb-tmode .sb-bub-box,.sb-bub.sb-tmode .sb-sug{display:none}
 .sb-tf{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;max-height:calc(100vh - 140px);overflow:auto;padding:12px 14px;background:#e1e1e1;color:#232323;border-radius:14px 14px 2px 14px;box-shadow:0 6px 22px rgb(0 0 0 / .35);font-size:13px;line-height:1.3;text-align:left}
 .sb-tf[hidden]{display:none}
@@ -1774,6 +1776,24 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     const style = document.createElement('style');
     style.textContent = css;
     document.head.appendChild(style);
+    // Phone keyboards: where the keyboard only covers the page (iPhone, and Android without resizes-content), the
+    // visible part (visualViewport) shrinks but fixed boxes stay put. While a keyboard is up the side panel and the
+    // chat popup are fitted to what is visible, so the text box stays above the keyboard.
+    const vv = window.visualViewport;
+    if (vv) {
+      let kbQ = 0;
+      const fitKb = () => {
+        kbQ = 0;
+        const r = document.documentElement;
+        const kb = innerHeight - vv.height > 120;
+        r.classList.toggle('sb-kb', kb);
+        if (kb) { r.style.setProperty('--sb-vvt', Math.max(0, vv.offsetTop) + 'px'); r.style.setProperty('--sb-vvh', vv.height + 'px'); }
+      };
+      const kbSoon = () => { if (!kbQ) kbQ = requestAnimationFrame(fitKb); };
+      vv.addEventListener('resize', kbSoon);
+      vv.addEventListener('scroll', kbSoon);
+      fitKb();
+    }
 
     const brandSlot = document.querySelector('[data-studio-brand]');
     if (brandSlot) {
