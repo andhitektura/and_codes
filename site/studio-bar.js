@@ -88,12 +88,12 @@
       file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message.',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
-      tf: { title: 'New task', name: 'Title', project: 'Project', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
+      tf: { title: 'New task', name: 'Title', project: 'Project', personal: 'No project (personal)', alsoFor: 'Also for', personalMade: 'Personal task made', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
         phase: 'Phase', noPhase: 'No phase', status: 'Status', priority: 'Priority', start: 'Start', due: 'Due', notes: 'Notes',
         statuses: { todo: 'To do', doing: 'In progress', review: 'In review', done: 'Done' }, priorities: ['Low', 'Normal', 'High'],
         create: 'Create', cancel: 'Cancel', openFull: 'Open in projects', loading: 'Loading the projects…', made: 'Task made in', open: 'Open',
         noReach: 'Projects can’t be reached from here just now.', needTitle: 'Give the task a title.', needProject: 'Pick a project.',
-        errors: { only_leads_assign: 'Only the project’s leads can give a task to someone else.', not_a_member: 'That person isn’t on the project.', forbidden: 'You can’t make tasks in that project.', signed_out: 'Sign in to projects first.' } },
+        errors: { not_on_task: 'Tick that person under “Also for” first.', only_leads_assign: 'Only the project’s leads can give a task to someone else.', not_a_member: 'That person isn’t on the project.', forbidden: 'You can’t make tasks in that project.', signed_out: 'Sign in to projects first.' } },
       lk: { title: 'Link to a project', pick: 'Pick a project…', link: 'Link', cancel: 'Cancel', linked: 'Linked to', open: 'Open', noReach: 'The hub can’t be reached from here just now.', failed: 'Couldn’t link it' },
       linkProject: 'Link to a project',
       fromChat: 'From the chat', nothingFound: 'Nothing found', results: 'Results', searching: 'Searching…',
@@ -120,12 +120,12 @@
       file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
       bookmark: 'Обележи', bookmarked: 'Обележано', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката.',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
-      tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
+      tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', personal: 'Без проект (лична)', alsoFor: 'Исто и за', personalMade: 'Направена е лична задача', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
         phase: 'Фаза', noPhase: 'Без фаза', status: 'Статус', priority: 'Приоритет', start: 'Почеток', due: 'Рок', notes: 'Белешки',
         statuses: { todo: 'За работа', doing: 'Во тек', review: 'На преглед', done: 'Готово' }, priorities: ['Низок', 'Нормален', 'Висок'],
         create: 'Направи', cancel: 'Откажи', openFull: 'Отвори во projects', loading: 'Се вчитуваат проектите…', made: 'Задачата е направена во', open: 'Отвори',
         noReach: 'Проектите засега не се достапни од тука.', needTitle: 'Дај ѝ наслов на задачата.', needProject: 'Избери проект.',
-        errors: { only_leads_assign: 'Само водачите на проектот можат да доделат задача некому друг.', not_a_member: 'Таа личност не е на проектот.', forbidden: 'Не можеш да правиш задачи во тој проект.', signed_out: 'Прво најави се во projects.' } },
+        errors: { not_on_task: 'Прво штиклирај ја таа личност под „Исто и за“.', only_leads_assign: 'Само водачите на проектот можат да доделат задача некому друг.', not_a_member: 'Таа личност не е на проектот.', forbidden: 'Не можеш да правиш задачи во тој проект.', signed_out: 'Прво најави се во projects.' } },
       lk: { title: 'Поврзи со проект', pick: 'Избери проект…', link: 'Поврзи', cancel: 'Откажи', linked: 'Поврзано со', open: 'Отвори', noReach: 'Хабот засега не е достапен од тука.', failed: 'Не успеа поврзувањето' },
       linkProject: 'Поврзи со проект',
       fromChat: 'Од разговорот', nothingFound: 'Ништо не е најдено', results: 'Резултати', searching: 'Се бара…',
@@ -385,6 +385,11 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 .sb-tf input.sb-tf-title{font-size:15px;font-weight:700}
 .sb-tf :is(input,select,textarea):focus{outline:2px solid #f0c84b;outline-offset:0;border-color:#232323}
 .sb-tf .sb-need{border-color:#e14b4b}
+.sb-tf-ppl{grid-column:1/-1;display:grid;gap:3px;color:#555;font-size:12px}
+.sb-tf-ppl[hidden]{display:none}
+.sb-tf-ppl div{display:flex;flex-wrap:wrap;gap:4px 12px}
+.sb-tf .sb-tf-ppl label{display:inline-flex;align-items:center;gap:5px;color:#232323;font-size:13px}
+.sb-tf .sb-tf-ppl input{width:auto;padding:0}
 .sb-tf-msg{grid-column:1/-1;margin:0;color:#b02a2a;font-size:12px}
 .sb-tf-msg:empty{display:none}
 .sb-tf-b{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
@@ -798,7 +803,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (!r.ok) { const e = new Error(j.error || String(r.status)); e.code = j.error || (r.status === 403 ? 'forbidden' : ''); throw e; }
     return j;
   };
-  let tf = null; // { el, msg, conv, project: { id, members, phases, my_role } }
+  let tf = null; // { el, msg, conv, project: { id, members, phases, my_role } }; no project = a personal task
   let projMe = null; // the signed-in person in projects (their id there)
   function taskTitleOf(m) {
     const first = String(m.title || m.body || m.item?.title || '').split('\n').find((x) => x.trim()) || '';
@@ -820,6 +825,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     el.innerHTML = `<div class="sb-tf-h">${esc(t.title)}</div>`
       + `<label class="sb-tf-w">${esc(t.name)}<input class="sb-tf-title" name="title" maxlength="300" value="${esc(taskTitleOf(msg))}"></label>`
       + `<label class="sb-tf-w">${esc(t.project)}<select name="project"><option value="">${esc(t.loading)}</option></select></label>`
+      + `<div class="sb-tf-ppl" hidden><span>${esc(t.alsoFor)}</span><div></div></div>`
       + `<label>${esc(t.assignee)}<select name="assignee_id" disabled></select></label>`
       + `<label>${esc(t.phase)}<select name="phase_id" disabled></select></label>`
       + `<label>${esc(t.status)}<select name="status">${Object.entries(t.statuses).map(([k, l]) => opt(k, l, k === 'todo')).join('')}</select></label>`
@@ -847,6 +853,7 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     el.addEventListener('change', (e) => {
       e.target.classList.remove('sb-need');
       if (e.target.name === 'project') loadTaskProject(Number(e.target.value) || 0);
+      if (e.target.name === 'person') personalWho();
     });
     el.addEventListener('submit', (e) => { e.preventDefault(); createTask(); });
     try {
@@ -856,8 +863,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       const list = projects.filter((p) => p.status !== 'archived' && p.my_role !== 'viewer' && p.my_role !== 'collaborator');
       const sel = el.querySelector('[name="project"]');
       const here = (/#\/p\/(\d+)/.exec(PROJ === '' ? location.hash : '') || [])[1];
-      sel.innerHTML = opt('', t.pickProject) + list.map((p) => opt(p.id, [p.code, p.name].filter(Boolean).join(' · '), String(p.id) === here)).join('');
-      if (list.length === 1 || here) { if (list.length === 1) sel.value = String(list[0].id); loadTaskProject(Number(sel.value) || 0); }
+      sel.innerHTML = opt('', t.personal) + list.map((p) => opt(p.id, [p.code, p.name].filter(Boolean).join(' · '), String(p.id) === here)).join('');
+      loadTaskProject(Number(sel.value) || 0);
     } catch (e) {
       if (tf?.el !== el) return;
       el.querySelector('[name="project"]').innerHTML = opt('', '—');
@@ -868,10 +875,13 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
     if (!tf) return;
     const el = tf.el, t = T[lang()].tf;
     const who = el.querySelector('[name="assignee_id"]'), ph = el.querySelector('[name="phase_id"]');
+    const ppl = el.querySelector('.sb-tf-ppl');
     tf.project = null;
     who.disabled = ph.disabled = true;
     who.innerHTML = ''; ph.innerHTML = '';
-    if (!id) return;
+    ppl.hidden = true;
+    el.querySelector('[data-tf="full"]').hidden = !id;
+    if (!id) return loadPersonal();
     try {
       const p = await projApi(`projects/${id}`);
       if (!tf || tf.el !== el || Number(el.querySelector('[name="project"]').value) !== id) return;
@@ -885,21 +895,56 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
       taskMsg('');
     } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
   }
+  // No project: a personal task. The studio's people can be added to it; it can only be given to its maker or them.
+  let taskPeople = null;
+  async function loadPersonal() {
+    const el = tf.el, t = T[lang()].tf;
+    const ppl = el.querySelector('.sb-tf-ppl');
+    try {
+      if (!taskPeople) taskPeople = (await projApi('people/directory')).people || [];
+      if (!tf || tf.el !== el || el.querySelector('[name="project"]').value) return;
+      const others = taskPeople.filter((x) => x.id !== projMe?.id);
+      ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"> ${esc(x.name || '?')}</label>`).join('');
+      ppl.hidden = !others.length;
+      el.querySelector('[name="phase_id"]').innerHTML = `<option value="">—</option>`;
+      personalWho();
+      taskMsg('');
+    } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
+  }
+  function personalWho() {
+    if (!tf || tf.project) return;
+    const el = tf.el, t = T[lang()].tf;
+    const who = el.querySelector('[name="assignee_id"]');
+    const keep = who.disabled ? String(projMe?.id || '') : who.value;
+    const picked = [...el.querySelectorAll('[name="person"]:checked')].map((x) => Number(x.value));
+    const list = [{ id: projMe?.id, name: projMe?.name }, ...(taskPeople || []).filter((x) => picked.includes(x.id))].filter((x) => x.id);
+    who.innerHTML = `<option value="">${esc(t.nobody)}</option>` + list.map((x) => `<option value="${x.id}">${esc(x.name || '?')}${x.id === projMe?.id ? ' ' + esc(t.me) : ''}</option>`).join('');
+    who.value = list.some((x) => String(x.id) === keep) ? keep : '';
+    who.disabled = false;
+  }
   function taskMsg(text) { if (tf) tf.el.querySelector('.sb-tf-msg').textContent = text; }
   function taskFields() {
     const f = new FormData(tf.el), v = (k) => String(f.get(k) || '').trim();
-    return { project: Number(v('project')) || 0, title: v('title'), notes: v('notes'), status: v('status') || 'todo', priority: Number(v('priority') || 1),
+    return { project: Number(v('project')) || 0, people: f.getAll('person').map(Number), title: v('title'), notes: v('notes'), status: v('status') || 'todo', priority: Number(v('priority') || 1),
       assignee_id: Number(v('assignee_id')) || null, phase_id: Number(v('phase_id')) || null, start_date: v('start_date') || null, due_date: v('due_date') || null };
   }
   async function createTask() {
     if (!tf) return;
     const t = T[lang()].tf, el = tf.el, x = taskFields();
     if (!x.title) { el.querySelector('[name="title"]').classList.add('sb-need'); taskMsg(t.needTitle); return; }
-    if (!x.project) { el.querySelector('[name="project"]').classList.add('sb-need'); taskMsg(t.needProject); return; }
     const btn = el.querySelector('[data-tf="create"]');
     btn.disabled = true;
-    const { project, ...body } = x;
+    const { project, people, ...body } = x;
     try {
+      if (!project) {
+        const made = await projApi('tasks', { ...body, phase_id: undefined, people });
+        if (tf.msg?.id) logAct(tf.msg, 'task', { project: t.personal });
+        closeTaskBox();
+        const url = `https://projects.andhitektura.com/#/?task=${made.task?.id || ''}`;
+        note(`${esc(t.personalMade)} · <a href="${esc(url)}"${PROJ ? ' target="_blank" rel="noopener"' : ''}>${esc(t.open)}</a>`);
+        if (!PROJ) window.dispatchEvent(new CustomEvent('studio:task', { detail: { project: 0, task: made } }));
+        return;
+      }
       const made = await projApi(`projects/${project}/tasks`, body);
       const name = el.querySelector('[name="project"]').selectedOptions[0]?.textContent || '';
       if (tf.msg?.id) logAct(tf.msg, 'task', { project: name });
