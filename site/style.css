@@ -1040,3 +1040,7 @@ html.sb-tools #right, html.sb-tools #toggle-right { display: none !important; }
 @media (min-width: 1000px) {
   html.sb-side-on .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm); }
 }
+/* On a wide screen the room is kept even while the panel is shut, so the page stays where it is when ANDi opens. */
+@media (min-width: 1400px) {
+  .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm); }
+}
