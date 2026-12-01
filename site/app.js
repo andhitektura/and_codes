@@ -5,7 +5,7 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const ICON = {
-  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4-1-6zM12 13v8"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>', // the bookmark (was a pin)
   tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h10"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -55,7 +55,20 @@ async function copyText(text) {
 // A key is a note index ("812"), or a note index and a heading anchor ("812#член-5")
 // for vaults that keep several членови in one note.
 
-const index = await fetch('data/index.json').then((r) => r.json());
+// The index is checked with the server on every load ("no-cache"), so a page opened after a deploy never pairs an
+// old index from the browser's cache with the new data.
+async function getJson(url, opts) {
+  const r = await fetch(url, opts);
+  if (!r.ok) { const e = new Error(`${r.status} ${url}`); e.status = r.status; throw e; }
+  return r.json();
+}
+let index;
+try {
+  index = await getJson('data/index.json', { cache: 'no-cache' });
+} catch (e) {
+  document.querySelector('#main').innerHTML = '<article class="note"><h1>Сајтот не се вчита</h1><p>Проверете ја врската и обидете се повторно.</p><p><button class="btn" type="button" onclick="location.reload()">Вчитај повторно</button></p></article>';
+  throw e;
+}
 const acts = index.acts;
 const KIND = { m: 'master', u: 'unit', a: 'archive', p: 'pzo', c: 'moc', n: 'note' };
 const N = index.notes.map(([d, base, label, kind, act, bundle, status], i) => ({
@@ -168,9 +181,24 @@ function related(k, adj) {
   return [...res].sort(byOrder);
 }
 
+// Bundles live in a folder named after the build (index.ver). After a new deploy that folder is gone: the 404 means
+// this page holds an outdated index, so it reloads once to pick up the new one rather than mix two builds.
 const bundleCache = new Map();
+function staleReload() {
+  if (session.get('reloadedFor', '') === index.ver) return false; // already tried: show the error instead of looping
+  session.set('reloadedFor', index.ver);
+  location.reload();
+  return true;
+}
 function loadBundle(id) {
-  if (!bundleCache.has(id)) bundleCache.set(id, fetch(`data/b/${id}.json`).then((r) => r.json()));
+  if (!bundleCache.has(id)) {
+    const p = getJson(`data/${index.ver}/b/${id}.json`).catch((e) => {
+      bundleCache.delete(id); // a failed fetch is tried again next time, not remembered
+      if (e.status === 404 && staleReload()) return new Promise(() => {}); // the page is reloading
+      throw e;
+    });
+    bundleCache.set(id, p);
+  }
   return bundleCache.get(id);
 }
 async function noteData(i) {
@@ -261,7 +289,16 @@ async function route() {
   } else if (i !== current.i) {
     current = { i, anchor };
     main.innerHTML = '<div class="loading">Се вчитува…</div>';
-    await renderNote(i);
+    try {
+      await renderNote(i);
+    } catch (e) {
+      if (current.i !== i) return;
+      console.error(e);
+      current = { i: null, anchor: '' };
+      main.innerHTML = '<article class="note"><h1>Белешката не се вчита</h1><p>Проверете ја врската и обидете се повторно.</p><p><button class="btn" type="button" onclick="location.reload()">Вчитај повторно</button></p></article>';
+      return;
+    }
+    if (current.i !== i) return; // another link was chosen while this one loaded
   }
   current.anchor = anchor;
   markRail();
@@ -284,7 +321,7 @@ async function route() {
 function actionButtons(k) {
   const pinned = pins.includes(String(k));
   return `<span class="acts">
-    <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pinned}" title="Закачи во сесија">${ICON.pin}</button>
+    <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pinned}" title="Обележи">${ICON.pin}</button>
     <button class="act" data-act="tree" data-k="${esc(k)}" title="Истражи врски">${ICON.tree}</button>
     <button class="act" data-act="link" data-k="${esc(k)}" title="Копирај линк">${ICON.link}</button>
   </span>`;
@@ -455,7 +492,8 @@ async function fillEmbeds(root, depth) {
     const k = el.dataset.k;
     const link = `<a class="wl" href="${hrefOf(k)}" data-k="${esc(k)}">${esc(labelOf(k))}</a>`;
     if (depth > 2) { el.innerHTML = link; continue; }
-    const { secs } = previewSections(k, await sectionsOf(k, { norm: true }));
+    let secs = [];
+    try { ({ secs } = previewSections(k, await sectionsOf(k, { norm: true }))); } catch (e) { el.innerHTML = link; continue; }
     el.innerHTML = `<div class="embed-head">${link}</div>${sectionsHtml(secs)}`;
     fillEmbeds(el, depth + 1);
   }
@@ -531,11 +569,12 @@ function setRailMode(mode) {
   void shown.offsetWidth;
   shown.classList.add('view-in');
   $('#left').scrollTop = 0;
-  if (detail) markTocCurrent(); else markRail();
+  if (detail) markTocCurrent(); else { markRail(); line.refresh(); }
 }
 /** Follows the page: an act, or a page with headings, shows its outline; anything else shows the themes. */
 function syncMenu(n, data) {
-  const owner = n ? (n.act >= 0 ? ownerOfAct(n.act) : ownerOfNote(n, data)) : null;
+  // a theme's overview keeps the line, its acts hanging from it; an act, or another page with headings, shows its outline
+  const owner = n && n.kind !== 'moc' ? (n.act >= 0 ? ownerOfAct(n.act) : ownerOfNote(n, data)) : null;
   if (!owner) { detailKey = null; detailOwner = null; setRailMode('themes'); return; }
   // pressing back keeps the themes showing while you read on in the same act
   if (owner.key !== detailKey) { renderDetail(owner); setRailMode('detail'); }
@@ -579,12 +618,7 @@ $('#act-tools').addEventListener('click', (e) => {
   const b = e.target.closest('[data-open]');
   if (b) $$('#otree li.has-kids').forEach((li) => li.classList.toggle('collapsed', b.dataset.open !== '1'));
 });
-$('#back-btn').addEventListener('click', () => {
-  const t = themeOf(current.i != null ? N[current.i] : null);
-  const el = t && $(`#themes .theme[data-theme="${CSS.escape(t.dir)}"]`);
-  if (el) setThemeOpen(el, true);
-  setRailMode('themes');
-});
+$('#back-btn').addEventListener('click', () => setRailMode('themes'));
 
 // ---------- the right panels: stacked, and the one you point at opens ----------
 
@@ -652,97 +686,53 @@ function renderLinks() {
     ${out.length ? `<ul class="link-list">${out.sort((a, b) => byOrder(a[1], b[1])).map(([k, t]) => row(t, viaOf(k) && 'од ' + viaOf(k))).join('')}</ul>` : '<p class="hint">Нема упатувања надвор од оваа белешка.</p>'}`;
 }
 
-// ---------- pins (session memory) ----------
-
-let pins = session.get('pins', []).map(fromStored).filter(Boolean);
-const savePins = () => session.set('pins', pins.map(toStored));
-
-function togglePin(k) {
-  k = String(k);
-  pins = pins.includes(k) ? pins.filter((x) => x !== k) : [...pins, k];
-  savePins();
-  syncPins();
-  toast(pins.includes(k) ? 'Закачено' : 'Откачено');
-}
-function syncPins() {
-  for (const b of $$('[data-act="pin"]')) b.setAttribute('aria-pressed', pins.includes(b.dataset.k));
-  renderPins();
-}
-/** What the small card's frame shows: the член's number, or the act's number. */
-function pinFrame(k) {
+// ---------- bookmarks (were "pins") ----------
+// The bookmark button on a note adds it to Bookmarks, the side panel's tab (studio-bar.js keeps the list: per person in
+// the hub; on the public codes site, in this browser). There a bookmark can be linked to a project, and "Copy all"
+// copies the bookmarked notes' text (setBookmarkText). `pins` is this site's bookmarked notes, for the buttons' state.
+const BM_APP = 'codes';
+let pins = [];
+function noteItem(k) {
   const n = noteOf(k);
-  const { anchor } = split(k);
-  const m = (anchor ? anchorLabel(anchor) : n.label).match(/^(?:Член|Точка|Амандман|Прилог)\s+(.+)$/i);
-  if (m) return m[1];
-  const a = actOf(n);
-  return a ? a.c.split('-').pop() : '·';
+  return { kind: 'note', app: BM_APP, ref: toStored(k), title: String(citationOf(k) || shortLabel(k)).slice(0, 120), subtitle: contextOf(n),
+    url: location.origin + location.pathname + hrefOf(k) };
 }
-
-const openPins = new Set(session.get('pinsOpen', [])); // cards that are unfolded, by file name; the rest stay small
-
-function pinBodyHtml(k) {
-  return `<div class="pc-acts">${actionButtons(k)}</div><div class="pc-text"><p class="hint">Се вчитува…</p></div>`;
+async function togglePin(k) {
+  const bar = window.studioBar;
+  if (!bar?.toggleBookmark) return;
+  try { await bar.toggleBookmark(noteItem(String(k))); } catch (e) { toast('Обележувањето не успеа'); }
 }
-async function fillPinBody(card) {
-  const k = card.dataset.k;
-  const { secs, more } = previewSections(k, await sectionsOf(k));
-  const box = $('.pc-text', card);
-  if (box) box.innerHTML = normHtml(secs) + (more ? `<p class="hint"><a href="${hrefOf(k)}">Целиот акт →</a></p>` : '');
+function syncPins(list) {
+  if (list) pins = list.filter((b) => b.item?.app === BM_APP && b.item?.kind === 'note').map((b) => fromStored(b.item.ref)).filter((k) => k != null).map(String);
+  for (const b of $$('[data-act="pin"]')) b.setAttribute('aria-pressed', pins.includes(b.dataset.k));
 }
-function togglePinOpen(k) {
-  const card = $(`.pin-card[data-k="${CSS.escape(k)}"]`);
-  if (!card) return;
-  const open = card.classList.toggle('open');
-  $('.pc-toggle', card).setAttribute('aria-expanded', open);
-  if (open) {
-    openPins.add(toStored(k));
-    $('.pc-body', card).innerHTML = pinBodyHtml(k);
-    fillPinBody(card);
-  } else openPins.delete(toStored(k));
-  session.set('pinsOpen', [...openPins]);
-}
-
-function renderPins() {
-  const box = $('#pins');
-  const meta = $('#pins-meta');
-  meta.textContent = pins.length || '';
-  meta.classList.toggle('pn-count', pins.length > 0);
-  if (!pins.length) {
-    box.innerHTML = `<p class="hint">Закачи членови со ${ICON.pin} за да ги имаш на едно место додека работиш. Стрелката ја отвора картичката, а кликот врз неа го отвора целиот член. Се чуваат додека е отворен овој таб.</p>`;
-    return;
+function hookBookmarks() {
+  const bar = window.studioBar;
+  if (!bar?.onBookmarks) return;
+  bar.onBookmarks(syncPins);
+  bar.setBookmarkText(async (item) => {
+    if (item.app !== BM_APP || item.kind !== 'note') return null;
+    const k = fromStored(item.ref);
+    if (k == null || !noteOf(k)) return null;
+    try {
+      const { secs } = previewSections(k, await sectionsOf(k, { norm: true }));
+      return `${citationOf(k)}\n${plainText(normHtml(secs))}`;
+    } catch (e) { return citationOf(k); } // the text couldn't load: copy at least the citation
+  });
+  // pins from before (kept for the session in this tab) become bookmarks, once
+  const old = session.get('pins', []);
+  if (old.length) {
+    session.set('pins', []);
+    session.set('pinsOpen', []);
+    (async () => {
+      for (const x of old) {
+        const k = fromStored(x);
+        if (k != null && noteOf(k)) try { await bar.addBookmark(noteItem(String(k))); } catch (e) { /* the hub can't be reached */ }
+      }
+    })();
   }
-  box.innerHTML = `<div class="panel-head">
-      <button class="btn" data-act="copy-pins">${ICON.copy} Копирај сè</button>
-      <button class="btn ghost" data-act="clear-pins">Исчисти</button>
-    </div>
-    <ol class="pin-list">${pins.map((k) => {
-      const n = noteOf(k);
-      const open = openPins.has(toStored(k));
-      return `<li class="pin-card${open ? ' open' : ''}" data-k="${esc(k)}">
-        <div class="pc-row">
-          <a class="pc-link" href="${hrefOf(k)}" title="${esc(citationOf(k))}">
-            <span class="pm-frame">${esc(pinFrame(k))}</span>
-            <span class="pm-card"><span class="pt-dot ${statusClass(n)}"></span>
-              <span class="pm-title">${esc(shortLabel(k))}</span><span class="pm-sub">${esc(contextOf(n))}</span>${catHtml(n, 'cat pm-cat')}</span>
-          </a>
-          <button class="act pm-x" type="button" data-act="pin" data-k="${esc(k)}" aria-pressed="true" title="Откачи" aria-label="Откачи">${ICON.x}</button>
-          <button class="pc-toggle" type="button" data-act="toggle-pin" data-k="${esc(k)}" aria-expanded="${open}" title="Прикажи го текстот" aria-label="Прикажи го текстот"></button>
-        </div>
-        <div class="pc-body">${open ? pinBodyHtml(k) : ''}</div>
-      </li>`;
-    }).join('')}</ol>`;
-  for (const card of $$('.pin-card.open', box)) fillPinBody(card);
 }
-
-async function copyPins() {
-  const parts = [];
-  for (const k of pins) {
-    const { secs } = previewSections(k, await sectionsOf(k, { norm: true }));
-    parts.push(`${citationOf(k)}\n${plainText(normHtml(secs))}`);
-  }
-  await copyText(parts.join('\n\n'));
-  toast(`Копирани: ${pins.length}`);
-}
+if (window.studioBar) hookBookmarks(); else document.addEventListener('DOMContentLoaded', hookBookmarks);
 
 // ---------- research tree ----------
 
@@ -753,6 +743,7 @@ function setTreeRoot(k) {
   treeRoot = String(k);
   session.set('treeRoot', toStored(treeRoot));
   renderTree();
+  if (window.studioBar?.showUtility?.('tree')) { openPanel('tree'); return; }
   openPanel('tree');
   document.body.classList.add('show-right');
 }
@@ -801,7 +792,7 @@ function treeNode(k, ancestors, rel) {
       ${rel ? `<span class="rel ${rel}" title="${rel === 'out' ? 'упатува на' : 'упатено од'}">${rel === 'out' ? '→' : '←'}</span>` : ''}
       <a class="wl" href="${hrefOf(k)}" data-k="${esc(k)}" title="${esc(citationOf(k))}">${treeLabel(k)}</a>
       ${cycle ? '<span class="cyc" title="Веќе е во оваа гранка">↻</span>' : `<span class="cnt">→${o} ←${i}</span>`}
-      <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pins.includes(k)}" title="Закачи">${ICON.pin}</button>
+      <button class="act" data-act="pin" data-k="${esc(k)}" aria-pressed="${pins.includes(k)}" title="Обележи">${ICON.pin}</button>
       <button class="act" data-act="tree" data-k="${esc(k)}" title="Постави како корен">${ICON.tree}</button>
     </div>`;
   return li;
@@ -883,10 +874,26 @@ function positionPopover(el, rect) {
   el.style.top = top + 'px';
 }
 
+// Footnote ids name their note ("#fn-812-3" is note 812's third footnote), so a footnote is looked up by its id alone.
+// A preview that leaves out its note's footnotes (an act cut after a few членови, an embed) loads them from the note.
+const footnoteNote = (id) => { const m = id.match(/^fn-(\d+)-/); return m ? Number(m[1]) : null; };
 function footnoteTarget(link) {
+  return document.getElementById(decodeURIComponent((link.getAttribute('href') || '').slice(1)));
+}
+async function footnoteHtml(link) {
   const id = decodeURIComponent((link.getAttribute('href') || '').slice(1));
-  const root = link.closest('.pop-body, .note, .pc-body, .embed') || document;
-  return root.querySelector(`[id="${CSS.escape(id)}"]`) || document.getElementById(id);
+  let el = document.getElementById(id);
+  if (!el) {
+    const i = footnoteNote(id);
+    if (i == null || !N[i]) return null;
+    const data = await noteData(i);
+    const fn = data?.sec.find((s) => s.k === 'footnotes');
+    if (!fn) return null;
+    const div = document.createElement('div');
+    div.innerHTML = fn.h;
+    el = div.querySelector(`[id="${CSS.escape(id)}"]`);
+  }
+  return el ? el.innerHTML.replace(/<a[^>]*footnote-backref[^>]*>.*?<\/a>/g, '') : null;
 }
 
 async function openPopover(link, depth) {
@@ -897,10 +904,11 @@ async function openPopover(link, depth) {
   const rect = link.getBoundingClientRect();
 
   if (!link.dataset.k) {
-    const fn = footnoteTarget(link);
-    if (!fn) return;
+    let html = null;
+    try { html = await footnoteHtml(link); } catch (e) { /* offline: no preview */ }
+    if (!html || !link.isConnected || stack.length !== depth - 1) return; // the pointer moved on while it loaded
     el.classList.add('pop-fn');
-    el.innerHTML = `<div class="pop-body">${fn.innerHTML.replace(/<a[^>]*footnote-backref[^>]*>.*?<\/a>/g, '')}</div>`;
+    el.innerHTML = `<div class="pop-body">${html}</div>`;
     popLayer.append(el);
     stack.push(entry);
     positionPopover(el, rect);
@@ -920,9 +928,17 @@ async function openPopover(link, depth) {
   popLayer.append(el);
   stack.push(entry);
   positionPopover(el, rect);
-  const data = await noteData(split(k).i);
+  let data;
+  let secs;
+  let more;
+  try {
+    data = await noteData(split(k).i);
+    ({ secs, more } = previewSections(k, await sectionsOf(k)));
+  } catch (e) {
+    if (stack.includes(entry)) $('.pop-body', el).innerHTML = '<p class="hint">Не се вчита.</p>';
+    return;
+  }
   if (!stack.includes(entry)) return;
-  const { secs, more } = previewSections(k, await sectionsOf(k));
   $('.pop-chips', el).innerHTML = chips(data?.c) + fmLinks(data?.fl);
   $('.pop-body', el).innerHTML = (sectionsHtml(secs) || '<p class="hint">Празно.</p>') +
     (more ? `<p class="hint"><a href="${hrefOf(k)}">Отвори го целиот акт →</a></p>` : '');
@@ -1022,18 +1038,6 @@ function themeOf(n) {
 const ACT_STATUS = { важечки: 'st-ok', 'за проверка': 'st-warn', 'престанал да важи': 'st-bad' };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-function actCard(ai) {
-  const a = acts[ai];
-  const [pre, ...rest] = a.c.split('-');
-  const num = rest.join('-');
-  const text = a.u.length ? plural(a.u.length, 'член', 'членови') : 'консолидиран текст';
-  return `<li class="pt" data-act-i="${ai}"><a href="${hrefOf(a.m)}" title="${esc(a.c)} ${esc(a.t)}">
-    <span class="pt-frame">${num ? `<small>${esc(pre)}</small>${esc(num)}` : esc(a.c)}</span>
-    <span class="pt-card"><span class="pt-dot ${ACT_STATUS[a.s] || ''}" title="${esc(a.s)}"></span>
-      <span class="pt-title">${esc(a.t)}</span><span class="pt-text">${esc(text)}</span><span class="pt-here"></span></span>
-  </a></li>`;
-}
-
 let railCountry = countries[0];
 
 // The notes outside the themes. site.config.json → rootNotes names them and sorts them into
@@ -1051,66 +1055,48 @@ function rootNotesOf(country) {
   const rest = N.filter((n) => n.dir === country && !named.has(n.i)).sort((a, b) => naturally(a.base, b.base)).map((n) => ({ i: n.i, label: n.label }));
   return { start: [...cfg, ...rest].map((r, k) => ({ ...r, accent: START_ACCENTS[k % START_ACCENTS.length] })) };
 }
+// The menu is the studio's line (studio-line.js, as on andhitektura.com): "Почни тука" and the themes are its groups;
+// the open theme rises to the top with its overview and its acts (laws and bylaws apart) hanging from the line.
+const line = window.studioLine.mount($('#line'), { home: '#/', homeLabel: 'Почетна' });
+line.top.innerHTML = '<div class="countries" id="countries"></div>';
 function renderRail() {
   $('#countries').innerHTML = countries.map((c) => `<a class="country${c === railCountry ? ' is-active' : ''}" href="#/" data-country="${esc(c)}">${esc(c)}</a>`).join('');
   const { start } = rootNotesOf(railCountry);
-  $('#rail-start').innerHTML = start.length ? `<p class="rail-label">Почни тука</p>
-    <ul class="act-list start-list">${start.map((r) => `<li class="pt" data-root-i="${r.i}" style="--accent:${r.accent}"><a href="${hrefOf(r.i)}">
-      <span class="pt-frame pt-icon">${ROOT_ICONS[r.icon] || ROOT_ICONS.note}</span>
-      <span class="pt-card"><span class="pt-title">${esc(r.label)}</span>${r.text ? `<span class="pt-text">${esc(r.text)}</span>` : ''}</span>
-    </a></li>`).join('')}</ul>` : '';
-  $('#themes').innerHTML = themes.filter((t) => t.country === railCountry).map((t) => `
-    <li class="theme" data-theme="${esc(t.dir)}" style="--accent:${t.accent}">
-      <button class="th-head" type="button" data-theme-head="${esc(t.dir)}" aria-expanded="false">
-        <span class="th-num">${esc(t.num)}</span><span class="th-dot"></span><span class="th-name">${esc(t.name)}</span><span class="th-chev" aria-hidden="true"></span>
-      </button>
-      <div class="th-body">
-        ${t.moc != null ? `<a class="th-overview" href="${hrefOf(t.moc)}" data-i="${t.moc}">Преглед на темата</a>` : ''}${[...t.groups.entries()].map(([g, list]) => `
-        ${g ? `<p class="grp-label">${esc(g)}</p>` : ''}
-        <ul class="act-list">${list.map(actCard).join('')}</ul>`).join('')}
-      </div>
-    </li>`).join('');
+  const groups = [];
+  if (start.length) groups.push({ id: 'start', label: 'Почни тука', icon: ROOT_ICONS.info, accent: 'var(--ink)', items: start.map((r) => ({ id: `n${r.i}`, label: r.label, href: hrefOf(r.i), title: r.text || r.label })) });
+  for (const t of themes.filter((x) => x.country === railCountry)) {
+    const items = [];
+    if (t.moc != null) items.push({ id: `n${t.moc}`, label: 'Преглед на темата', href: hrefOf(t.moc) });
+    for (const [g, list] of t.groups) {
+      if (g) items.push({ head: g });
+      for (const ai of list) {
+        const a = acts[ai];
+        items.push({ id: `a${ai}`, tag: a.c, label: a.t, href: hrefOf(a.m), title: `${a.c} ${a.t}`, cls: ACT_STATUS[a.s] || '' });
+      }
+    }
+    groups.push({ id: t.dir, num: t.num, label: t.name, accent: t.accent, href: t.moc != null ? hrefOf(t.moc) : undefined, title: `${t.num} ${t.name}`, items });
+  }
+  line.setGroups(groups);
 }
 
-function setThemeOpen(el, open) {
-  el.classList.toggle('is-open', open);
-  $('.th-head', el).setAttribute('aria-expanded', open);
-}
-let autoOpened = null; // the theme last opened by navigation; closing it by hand keeps it closed while reading in it
-
-/** Marks the current note's theme, opens it once on arrival, lights up its act and names the член next to the card. */
+/** Opens the current note's theme on the line and marks the act (or the start note, or the overview) with the +. */
 function markRail() {
   const n = current.i != null ? N[current.i] : null;
   const t = themeOf(n);
   if (t && t.country !== railCountry) { railCountry = t.country; renderRail(); }
   document.documentElement.style.setProperty('--accent', t ? t.accent : 'var(--ink)');
-  for (const el of $$('#themes .theme')) el.classList.toggle('is-active', !!t && el.dataset.theme === t.dir);
-  if (t && autoOpened !== t.dir) {
-    autoOpened = t.dir;
-    const el = $(`#themes .theme[data-theme="${CSS.escape(t.dir)}"]`);
-    if (el) { setThemeOpen(el, true); $('.th-head', el).scrollIntoView({ block: 'nearest' }); }
-  }
-  for (const el of $$('#themes .th-overview')) el.classList.toggle('is-current', n != null && Number(el.dataset.i) === n.i);
-  for (const el of $$('#themes .pt.is-current')) { el.classList.remove('is-current'); $('.pt-here', el).textContent = ''; }
-  for (const el of $$('#rail-start .pt')) el.classList.toggle('is-current', n != null && Number(el.dataset.rootI) === n.i);
-  if (!n || n.act < 0) return;
-  const card = $(`#themes .pt[data-act-i="${n.act}"]`);
-  if (!card) return;
-  card.classList.add('is-current');
-  if (n.kind !== 'master') $('.pt-here', card).textContent = n.label;
-  card.scrollIntoView({ block: 'nearest' });
+  if (!n) { line.set({ active: null, current: null }); return; }
+  if (!t) { line.set({ active: n.dir === railCountry ? 'start' : null, current: `n${n.i}` }); return; }
+  line.set({ active: t.dir, current: n.act >= 0 ? `a${n.act}` : n.i === t.moc ? `n${n.i}` : null });
 }
 
-$('#themes').addEventListener('click', (e) => {
-  // A theme's name opens and closes its list of acts; its overview page is the first entry inside.
-  const head = e.target.closest('[data-theme-head]');
-  if (head) { setThemeOpen(head.parentElement, !head.parentElement.classList.contains('is-open')); return; }
+$('#line').addEventListener('click', (e) => {
   // Choosing an act turns the menu into its outline.
-  const card = e.target.closest('.pt[data-act-i] a');
-  if (card) {
+  const it = e.target.closest('a[data-sl-item^="a"]');
+  if (it) {
     keepMenu = true;
     setTimeout(() => { keepMenu = false; }, 800);
-    renderDetail(ownerOfAct(Number(card.closest('.pt').dataset.actI)));
+    renderDetail(ownerOfAct(Number(it.dataset.slItem.slice(1))));
     setRailMode('detail');
   }
 });
@@ -1119,7 +1105,6 @@ $('#countries').addEventListener('click', (e) => {
   if (!c || c.dataset.country === railCountry) return;
   e.preventDefault();
   railCountry = c.dataset.country;
-  autoOpened = null;
   renderRail();
   markRail();
 });
@@ -1193,10 +1178,15 @@ async function runSearch() {
     ? top.map((r) => {
         const i = resultNote(r);
         return `<a class="result wl" href="${esc(resultHash(r))}" ${i != null ? `data-k="${i}"` : ''}>
-          <span class="rt">${esc(r.meta.title)}</span>${r.meta.act ? `<span class="ra">${esc(r.meta.act)}</span>` : ''}<span class="rs">${r.excerpt}</span></a>`;
+          <span class="rt">${esc(r.meta.title)}</span>${r.meta.act ? `<span class="ra">${esc(r.meta.act)}</span>` : ''}<span class="rs">${excerptHtml(r.excerpt)}</span></a>`;
       }).join('') + (search.results.length > 30 ? `<div class="more">+ уште ${search.results.length - 30} — стесни го пребарувањето</div>` : '')
     : '<div class="more">Нема резултати.</div>';
 }
+
+// Pagefind returns the excerpt as the record's raw text with its own <mark> tags around the matches, and doesn't escape
+// it. The text is escaped here and only the <mark> tags are kept, so text such as "<1.0 кг/м²" shows as written and
+// nothing in a note can run as HTML in the results.
+const excerptHtml = (x) => String(x).split(/(<\/?mark>)/).map((p) => (p === '<mark>' || p === '</mark>' ? p : esc(p))).join('');
 
 // Pagefind reports a record's URL with a leading "/" ("/#/ГР-01-Член 59"); the site's links are relative ("#/…"),
 // so it also works under a sub-path such as /and_codes/.
@@ -1273,14 +1263,11 @@ document.addEventListener('click', async (e) => {
     case 'expand': expandNode(b.closest('li.tn')); break;
     case 'copy-tree': await copyText(treeAsText()); toast('Дрвото е копирано'); break;
     case 'clear-tree': treeRoot = null; session.set('treeRoot', ''); renderTree(); break;
-    case 'copy-pins': await copyPins(); break;
-    case 'clear-pins': pins = []; savePins(); syncPins(); closePopovers(0); break;
-    case 'toggle-pin': togglePinOpen(k); break;
   }
 });
 
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.documentElement.classList.contains('sb-search')) { e.preventDefault(); searchInput.focus(); searchInput.select(); }
   if (e.key === 'Escape') closePopovers(0);
 });
 
@@ -1308,3 +1295,28 @@ syncPins();
 renderTree();
 window.addEventListener('hashchange', route);
 route();
+
+// ---------- the shared top bar (studio-bar.js) ----------
+// Its language button runs this app's switch; a plain question typed to ANDi searches the notes.
+function hookStudioBar() {
+  if (!window.studioBar) return;
+  window.studioBar.onLang(() => document.getElementById('lang-btn')?.click());
+  // ANDi's bubble is the search now (the top search bar is hidden while it is there): the same Pagefind index,
+  // the archive left out as in the search's default.
+  window.studioBar.onSearch(async (q) => {
+    await ensureSearch();
+    const search = await pf.search(q, { filters: { 'вид': { none: ['архива'] } } });
+    const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+    return top.map((r) => ({ title: r.meta.title, sub: r.meta.act || String(r.excerpt || '').replace(/<[^>]+>/g, ''), href: resultHash(r) }));
+  });
+  // The side panels (Links, Pinned, Tree) as buttons between ANDi's chat and ANDi: a click opens that panel in the
+  // chat's place above ANDi (its contents move there while open), and the side column is hidden (html.sb-tools).
+  window.studioBar.setUtilities?.([...document.querySelectorAll('#right .panel[data-panel]')].map((p) => ({
+    id: p.dataset.panel,
+    label: () => p.querySelector('.pn-title')?.textContent || p.dataset.panel,
+    accent: getComputedStyle(p).getPropertyValue('--accent').trim() || '#e1e1e1',
+    el: () => p.querySelector('.pn-body') || document.getElementById(p.dataset.panel),
+    onShow: () => openPanel(p.dataset.panel),
+  })));
+}
+if (window.studioBar) hookStudioBar(); else document.addEventListener('DOMContentLoaded', hookStudioBar);
