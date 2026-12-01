@@ -1921,7 +1921,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       }
       if (e.target.classList?.contains('sb-ttl') && e.key === 'Enter') { e.preventDefault(); panel.querySelector('textarea')?.focus(); }
       if (e.target.tagName === 'TEXTAREA') {
-        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(e.target.form); }
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); sendMsg(e.target.form); } // on a phone Enter is a new line; Send sends
         if (e.key === 'Escape') { e.stopPropagation(); if (chat.editing) stopEdit(); else closeConv(); }
       }
     });
