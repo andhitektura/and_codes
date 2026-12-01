@@ -899,7 +899,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       + `<label class="sb-tf-w">${esc(t.name)}<input class="sb-tf-title" name="title" maxlength="300" value="${esc(taskTitleOf(msg))}"></label>`
       + `<label class="sb-tf-w">${esc(t.project)}<select name="project"><option value="">${esc(t.loading)}</option></select></label>`
       + `<div class="sb-tf-ppl" hidden><span>${esc(t.alsoFor)}</span><div></div></div>`
-      + `<label>${esc(t.assignee)}<select name="assignee_id" disabled></select></label>`
+      + `<div class="sb-tf-ppl sb-tf-who"><span>${esc(t.assignee)}</span><div></div></div>`
       + `<label>${esc(t.phase)}<select name="phase_id" disabled></select></label>`
       + `<label>${esc(t.status)}<select name="status">${Object.entries(t.statuses).map(([k, l]) => opt(k, l, k === 'todo')).join('')}</select></label>`
       + `<label>${esc(t.priority)}<select name="priority">${t.priorities.map((l, i) => opt(i, l, i === 1)).join('')}</select></label>`
@@ -946,14 +946,22 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       taskMsg(t.errors[e.code] || t.noReach);
     }
   }
+  // Whom the task is assigned to: one checkbox per person (several can be ticked); `keep` stays ticked if listed.
+  function paintWho(list, keep) {
+    const t = T[lang()].tf;
+    tf.el.querySelector('.sb-tf-who div').innerHTML = list.map((x) => `<label><input type="checkbox" name="assignee" value="${x.id}"${keep.includes(x.id) ? ' checked' : ''}> ${esc(x.name || x.email || '?')}${x.id === projMe?.id ? ' ' + esc(t.me) : ''}</label>`).join('')
+      || `<small>${esc(t.nobody)}</small>`;
+  }
+  const whoTicked = () => [...tf.el.querySelectorAll('[name="assignee"]:checked')].map((x) => Number(x.value));
   async function loadTaskProject(id) {
     if (!tf) return;
     const el = tf.el, t = T[lang()].tf;
-    const who = el.querySelector('[name="assignee_id"]'), ph = el.querySelector('[name="phase_id"]');
-    const ppl = el.querySelector('.sb-tf-ppl');
+    const ph = el.querySelector('[name="phase_id"]');
+    const ppl = el.querySelector('.sb-tf-ppl:not(.sb-tf-who)');
     tf.project = null;
-    who.disabled = ph.disabled = true;
-    who.innerHTML = ''; ph.innerHTML = '';
+    ph.disabled = true;
+    ph.innerHTML = '';
+    el.querySelector('.sb-tf-who div').innerHTML = '';
     ppl.hidden = true;
     el.querySelector('[data-tf="full"]').hidden = !id;
     if (!id) return loadPersonal();
@@ -964,9 +972,9 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       const meId = projMe?.id;
       const canAssign = p.my_role === 'admin' || p.my_role === 'lead' || !!projMe?.is_admin;
       const people = (p.members || []).filter((x) => x.role !== 'viewer' && (canAssign || x.id === meId));
-      who.innerHTML = `<option value="">${esc(t.nobody)}</option>` + people.map((x) => `<option value="${x.id}"${x.id === meId ? ' selected' : ''}>${esc(x.name || x.email || '?')}${x.id === meId ? ' ' + esc(t.me) : ''}</option>`).join('');
+      paintWho(people, [meId]);
       ph.innerHTML = `<option value="">${esc(t.noPhase)}</option>` + (p.phases || []).map((x) => `<option value="${x.id}">${esc((lang() === 'mk' ? x.name_mk : x.name_en) || x.name_mk || x.name_en || '')}</option>`).join('');
-      who.disabled = ph.disabled = false;
+      ph.disabled = false;
       taskMsg('');
     } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
   }
@@ -974,7 +982,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   let taskPeople = null;
   async function loadPersonal() {
     const el = tf.el, t = T[lang()].tf;
-    const ppl = el.querySelector('.sb-tf-ppl');
+    const ppl = el.querySelector('.sb-tf-ppl:not(.sb-tf-who)');
     try {
       if (!taskPeople) taskPeople = (await projApi('people/directory')).people || [];
       if (!tf || tf.el !== el || el.querySelector('[name="project"]').value) return;
@@ -982,26 +990,22 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"> ${esc(x.name || '?')}</label>`).join('');
       ppl.hidden = !others.length;
       el.querySelector('[name="phase_id"]').innerHTML = `<option value="">—</option>`;
-      personalWho();
+      personalWho([projMe?.id]);
       taskMsg('');
     } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
   }
-  function personalWho() {
+  // a personal task can be given to its maker and to the people ticked under "Also for"
+  function personalWho(keep) {
     if (!tf || tf.project) return;
-    const el = tf.el, t = T[lang()].tf;
-    const who = el.querySelector('[name="assignee_id"]');
-    const keep = who.disabled ? String(projMe?.id || '') : who.value;
-    const picked = [...el.querySelectorAll('[name="person"]:checked')].map((x) => Number(x.value));
+    const picked = [...tf.el.querySelectorAll('[name="person"]:checked')].map((x) => Number(x.value));
     const list = [{ id: projMe?.id, name: projMe?.name }, ...(taskPeople || []).filter((x) => picked.includes(x.id))].filter((x) => x.id);
-    who.innerHTML = `<option value="">${esc(t.nobody)}</option>` + list.map((x) => `<option value="${x.id}">${esc(x.name || '?')}${x.id === projMe?.id ? ' ' + esc(t.me) : ''}</option>`).join('');
-    who.value = list.some((x) => String(x.id) === keep) ? keep : '';
-    who.disabled = false;
+    paintWho(list, keep || whoTicked());
   }
   function taskMsg(text) { if (tf) tf.el.querySelector('.sb-tf-msg').textContent = text; }
   function taskFields() {
     const f = new FormData(tf.el), v = (k) => String(f.get(k) || '').trim();
     return { project: Number(v('project')) || 0, people: f.getAll('person').map(Number), title: v('title'), notes: v('notes'), status: v('status') || 'todo', priority: Number(v('priority') || 1),
-      assignee_id: Number(v('assignee_id')) || null, phase_id: Number(v('phase_id')) || null, start_date: v('start_date') || null, due_date: v('due_date') || null };
+      assignee_ids: f.getAll('assignee').map(Number), phase_id: Number(v('phase_id')) || null, start_date: v('start_date') || null, due_date: v('due_date') || null };
   }
   async function createTask() {
     if (!tf) return;
