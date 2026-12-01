@@ -340,6 +340,8 @@
 .sb-th.sb-root{position:relative}
 .sb-th.sb-ann{background:#2e2919;border-color:#5e4f22;border-left-color:#f0c84b}
 .sb-ann-tag{display:inline-block;margin-bottom:3px;padding:1px 7px;border-radius:999px;background:#f0c84b;color:#232323;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sb-plink{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;background:#64aaaa;color:#1c1c1c!important;font-weight:700;font-size:.92em;text-decoration:none!important;white-space:nowrap;vertical-align:baseline}
+.sb-plink span{font-weight:400}
 .sb-ed{all:unset;cursor:pointer;font-size:11px;color:#8c8c8c;text-decoration:underline dotted;margin-left:4px;white-space:nowrap}
 .sb-mine .sb-mb .sb-ed{color:#666}
 .sb-ed:hover{color:#f0c84b}
@@ -754,13 +756,24 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   }
   function fillRot(box, list) { const c = box?.querySelector('.sb-rot-c'); if (c && !c.innerHTML) c.innerHTML = list[rotN % list.length]; }
   // ---------- message formatting and attachment cards (shared with the hub's chat pages) ----------
+  // A bare link to a project (projects.andhitektura.com/#/p/2026-07/board) shows as a teal tag with the project's number
+  // (and the tab or task), so it says which project it is; any other link shows as itself. u is already escaped.
+  function linkHtml(u) {
+    const m = /^https:\/\/projects\.andhitektura\.com\/#\/p\/([^/?#\s]+)(?:\/(\w+))?(?:\?(\S*))?$/.exec(u);
+    if (!m) return `<a href="${u}" target="_blank" rel="noopener">${u}</a>`;
+    let ref = m[1];
+    try { ref = decodeURIComponent(ref); } catch (e) { /* as written */ }
+    const q = new URLSearchParams((m[3] || '').replace(/&amp;/g, '&'));
+    const extra = q.get('task') ? ` · ${T[lang()].kinds.task} ${esc(q.get('task'))}` : m[2] && m[2] !== 'board' ? ` · ${esc(m[2])}` : '';
+    return `<a class="sb-plink" href="${u}" target="_blank" rel="noopener" title="${u}"><span aria-hidden="true">▦</span>${esc(ref)}${extra}</a>`;
+  }
   // A small Markdown: **bold**, *italic*, ~~struck~~, `code`, ```code blocks```, > quotes, - lists, 1. lists, [text](link).
   // Everything is escaped first; links only to https.
   function inline(t) {
     const codes = [];
     let h = esc(t).replace(/`([^`\n]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
     h = h.replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, (_, txt, u) => `<a href="${u}" target="_blank" rel="noopener">${txt}</a>`)
-      .replace(/(^|[^"'>=])(https:\/\/[^\s<]+[^\s<.,;:!?)])/g, (_, pre, u) => `${pre}<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+      .replace(/(^|[^"'>=])(https:\/\/[^\s<]+[^\s<.,;:!?)])/g, (_, pre, u) => `${pre}${linkHtml(u)}`)
       .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
       .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<i>$2</i>')
       .replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g, '$1<i>$2</i>')
