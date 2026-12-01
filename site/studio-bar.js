@@ -95,7 +95,7 @@
       attach: 'Attach', attachTitle: 'Attach', findItems: 'Find a task, project, topic…', pasteLink: 'Or paste a studio link (https://…andhitektura.com/…)',
       file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', unbookmarked: 'Removed from bookmarks', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message, an act or a note.', bmHere: 'Kept in this browser.', copyAll: 'Copy all', copied: (n) => `Copied: ${n}`,
-      edit: 'Edit', editing: 'Editing your message', editingThread: 'Editing the thread', cancelEdit: 'Stop editing', edited: 'edited', history: 'Edit history', now: 'Now', original: 'Original',
+      edit: 'Edit', annTag: 'Announcement', editing: 'Editing your message', editingThread: 'Editing the thread', cancelEdit: 'Stop editing', edited: 'edited', history: 'Edit history', now: 'Now', original: 'Original',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
       tf: { title: 'New task', name: 'Title', project: 'Project', personal: 'No project (personal)', alsoFor: 'Also for', personalMade: 'Personal task made', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
         phase: 'Phase', noPhase: 'No phase', status: 'Status', priority: 'Priority', start: 'Start', due: 'Due', notes: 'Notes',
@@ -128,7 +128,7 @@
       attach: 'Прикачи', attachTitle: 'Прикачи', findItems: 'Најди задача, проект, тема…', pasteLink: 'Или залепи линк од студиото (https://…andhitektura.com/…)',
       file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
       bookmark: 'Обележи', bookmarked: 'Обележано', unbookmarked: 'Тргнато од обележаните', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката, актот или белешката.', bmHere: 'Се чуваат во овој прелистувач.', copyAll: 'Копирај сè', copied: (n) => `Копирани: ${n}`,
-      edit: 'Уреди', editing: 'Ја уредуваш пораката', editingThread: 'Ја уредуваш темата', cancelEdit: 'Откажи уредување', edited: 'уредено', history: 'Историја на уредувања', now: 'Сега', original: 'Оригинал',
+      edit: 'Уреди', annTag: 'Објава', editing: 'Ја уредуваш пораката', editingThread: 'Ја уредуваш темата', cancelEdit: 'Откажи уредување', edited: 'уредено', history: 'Историја на уредувања', now: 'Сега', original: 'Оригинал',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
       tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', personal: 'Без проект (лична)', alsoFor: 'Исто и за', personalMade: 'Направена е лична задача', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
         phase: 'Фаза', noPhase: 'Без фаза', status: 'Статус', priority: 'Приоритет', start: 'Почеток', due: 'Рок', notes: 'Белешки',
@@ -338,6 +338,8 @@
 .sb-mine .sb-macts{right:auto;left:4px}
 .sb-m:hover .sb-macts,.sb-m:focus-within .sb-macts,.sb-root:hover .sb-macts,.sb-root:focus-within .sb-macts{display:flex}
 .sb-th.sb-root{position:relative}
+.sb-th.sb-ann{background:#2e2919;border-color:#5e4f22;border-left-color:#f0c84b}
+.sb-ann-tag{display:inline-block;margin-bottom:3px;padding:1px 7px;border-radius:999px;background:#f0c84b;color:#232323;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .sb-ed{all:unset;cursor:pointer;font-size:11px;color:#8c8c8c;text-decoration:underline dotted;margin-left:4px;white-space:nowrap}
 .sb-mine .sb-mb .sb-ed{color:#666}
 .sb-ed:hover{color:#f0c84b}
@@ -1185,7 +1187,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     const t = T[lang()];
     const n = m.reply_count || 0;
     const sn = String(m.body || m.item?.title || '').replace(/[*_`~>#]/g, '').replace(/\s+/g, ' ').trim();
-    return `<button type="button" class="sb-th" data-thread="${m.id}"><b>${esc(m.title || sn.slice(0, 60) || '…')}</b>`
+    return `<button type="button" class="sb-th${m.announce ? ' sb-ann' : ''}" data-thread="${m.id}">${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || sn.slice(0, 60) || '…')}</b>`
       + `<span>${esc(m.author_name)} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
       + `<em>${esc(n ? t.replies(n) : t.noReplies)}</em></button>`;
   }
@@ -1198,7 +1200,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const edMark = (m) => (m.edited_at && !m.deleted ? `<button type="button" class="sb-ed" data-edits="${m.id}" title="${esc(T[lang()].history)}">(${esc(T[lang()].edited)})</button>` : '');
   function rootCard(m) { // the thread itself, on top of its replies
     const t = T[lang()];
-    return `<div class="sb-th sb-root">${msgActs(m)}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
+    return `<div class="sb-th sb-root${m.announce ? ' sb-ann' : ''}">${msgActs(m)}${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
       + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
   }
   function msgHtml(m, prev) {
