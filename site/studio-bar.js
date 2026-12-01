@@ -326,7 +326,7 @@
 .sb-rot-c.sb-in{transform:translateY(110%);opacity:0;transition:none}
 @media (prefers-reduced-motion:reduce){.sb-rot-c{transition:none}}
 .sb-cmp{display:flex;align-items:flex-end;gap:6px;padding:8px;border-top:1.5px solid #333;flex:none}
-:is(.sb-andi,.sb-side) .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:120px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
+:is(.sb-andi,.sb-side) .sb-cmp textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;max-height:140px;padding:8px 10px!important;border-radius:10px;background:#2c2c2c!important;color:#e1e1e1!important;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;border:0!important;box-shadow:none!important}
 .sb-cmp .sb-ib{width:36px;height:36px;background:#f0c84b;color:#232323}
 .sb-cmp .sb-ib:hover{background:#ffd95e;color:#232323}
 .sb-mb p{margin:0}.sb-mb p+p,.sb-mb ul,.sb-mb ol,.sb-mb pre,.sb-mb blockquote{margin:6px 0 0}.sb-mb ul,.sb-mb ol{padding-left:18px}
@@ -497,6 +497,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
 html .sb-side{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + 74px);height:calc(100vh - 112px);height:calc(100dvh - 112px)}
 @media (max-width:640px){html .sb-side{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 55px);height:calc(100vh - 135px);height:calc(100dvh - 135px)}}
 html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(var(--sb-vvh,100dvh) - 16px)}
+@media (max-width:640px){html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side{z-index:960;inset:0;width:auto;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}html.sb-kb:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side{top:var(--sb-vvt,0px);bottom:auto;height:var(--sb-vvh,100dvh);padding-bottom:0}html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-andi{display:none}}
 .sb-ghost{position:fixed;z-index:950;pointer-events:none;margin:0}
 `;
 
@@ -1275,10 +1276,18 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     paintPanelRot();
     paintDock();
   }
+  // the message box grows with its text, up to a few lines, then scrolls; also after a draft or an edit is put in
+  function fitTa(ta) {
+    if (!ta || !ta.isConnected) return;
+    ta.style.height = 'auto';
+    if (ta.scrollHeight) ta.style.height = Math.min(140, ta.scrollHeight) + 'px';
+  }
   function paintPanelRot() {
     const r = panel?.querySelector('.sb-cmp .sb-rot');
     if (!r) return;
-    r.hidden = !!panel.querySelector('.sb-cmp textarea')?.value;
+    const ta = panel.querySelector('.sb-cmp textarea');
+    r.hidden = !!ta?.value;
+    fitTa(ta);
     fillRot(r, T[lang()].rotChat);
   }
   async function markRead() {
@@ -1922,8 +1931,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (e.target.classList.contains('sb-ttl')) { e.target.classList.remove('sb-need'); return; }
       if (e.target.tagName !== 'TEXTAREA') return;
       paintPanelRot();
-      e.target.style.height = 'auto';
-      e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px';
+      fitTa(e.target);
     });
     panel.addEventListener('submit', (e) => { if (e.target.closest('.sb-ubody')) return; e.preventDefault(); sendMsg(e.target); });
     // the unread count on ANDi, kept fresh while the page is in front
