@@ -87,7 +87,7 @@
       sent: 'Sent to', open: 'Open', noHub: 'Sign in to the hub to write from here', openHub: 'Open the chat',
       noMatch: 'No one by that name', failed: 'Could not send. Try again in the hub.', andi: 'ANDi', channel: 'channel', person: 'person', nothingYet: 'Write the message after the name, then Enter.',
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
-      signOut: 'Sign out', signIn: 'Sign in', all: 'All tools',
+      signOut: 'Sign out', signIn: 'Sign in', all: 'All tools', settings: 'Settings',
       notebook: 'Your notebook: notes, links, files', chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
       star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat', close: 'Close',
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
@@ -120,7 +120,7 @@
       sent: 'Испратено до', open: 'Отвори', noHub: 'Најави се во хабот за да пишуваш од тука', openHub: 'Отвори го разговорот',
       noMatch: 'Нема никој со тоа име', failed: 'Не се испрати. Обиди се во хабот.', andi: 'АНДи', channel: 'канал', person: 'личност', nothingYet: 'Напиши ја пораката по името, па Enter.',
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
-      signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки',
+      signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки', settings: 'Поставки',
       notebook: 'Твојот бележник: белешки, линкови, датотеки', chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
       star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот', close: 'Затвори',
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
@@ -528,7 +528,9 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       + `<span><span class="sb-t">andhitektura.com</span><span class="sb-s">${esc(t.site)}</span></span></a>`;
   }
 
+  let prefSynced = false;
   function renderProfile() {
+    if (user && !prefSynced) { prefSynced = true; setTimeout(syncPanelPref, 0); }
     if (!prof) return;
     const t = T[lang()];
     if (user) {
@@ -543,7 +545,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       ? `<a class="sb-act" href="${esc(it.href)}" data-i="${i}">${esc(it.label)}</a>`
       : `<button type="button" class="sb-act" data-i="${i}">${esc(it.label)}</button>`)).join('');
     const tail = user
-      ? `${staff ? `<a class="sb-act sb-quiet" href="${team()}">${esc(t.all)}</a>` : ''}<a class="sb-act sb-quiet" href="/cdn-cgi/access/logout">${esc(t.signOut)}</a>`
+      ? `${staff ? `<a class="sb-act" href="${HUB || ''}/#/~settings">${esc(t.settings)}</a><a class="sb-act sb-quiet" href="${team()}">${esc(t.all)}</a>` : ''}<a class="sb-act sb-quiet" href="/cdn-cgi/access/logout">${esc(t.signOut)}</a>`
       : `<a class="sb-act" href="https://hub.andhitektura.com/">${esc(t.signIn)}</a>`;
     popProf.innerHTML = `${who}${own}${own ? '<div class="sb-sep"></div>' : ''}${tail}`;
   }
@@ -1562,9 +1564,19 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const remember = (id) => { try { localStorage.setItem(SIDE_KEY, id || ''); } catch (e) { /* private window */ } };
   // (on a phone the panel covers the screen, so a page there always starts with it closed)
   // Nothing remembered yet: the Chat tab, so the chat is open on a first visit. Closing remembers '-' (closed).
+  // The person's choice in the hub's Settings (kept here from the last time it was read): 'hub' = open on the hub and
+  // shut on the other sites (the default, Toshe 1 Dec), 'shut' = always shut, 'open' = as left on every site.
+  const PANEL_PREF = 'sb-panel-pref';
+  const panelPref = () => { try { return localStorage.getItem(PANEL_PREF) || 'hub'; } catch (e) { return 'hub'; } };
+  function syncPanelPref() { // for the next page: read from the hub in the background
+    if (!user) return;
+    hubApi('prefs').then((p) => { try { if (p?.panel) localStorage.setItem(PANEL_PREF, p.panel); } catch (e) { /* private window */ } }).catch(() => {});
+  }
   const remembered = () => {
     if (window.matchMedia('(max-width: 640px)').matches) return '';
-    if (current !== 'hub') return ''; // projects, atlas, codes open with the panel shut (Toshe, 1 Dec); ANDi opens it
+    const pref = panelPref();
+    if (pref === 'shut') return '';
+    if (pref !== 'open' && current !== 'hub') return ''; // projects, atlas, codes open with the panel shut; ANDi opens it
     let v = null;
     try { v = localStorage.getItem(SIDE_KEY); } catch (e) { /* private window */ }
     return v === null || v === '' ? 'chat' : v === '-' ? '' : v;
