@@ -95,6 +95,7 @@
       attach: 'Attach', attachTitle: 'Attach', findItems: 'Find a task, project, topic…', pasteLink: 'Or paste a studio link (https://…andhitektura.com/…)',
       file: 'A file from this computer', fileInWindow: 'Files: in the chat window', uploading: 'Uploading…', uploadFailed: 'Upload failed', tooBig: 'Files up to 25 MB',
       bookmark: 'Bookmark', bookmarked: 'Bookmarked', unbookmarked: 'Removed from bookmarks', bookmarks: 'Bookmarks', noBookmarks: 'Nothing bookmarked yet. Use the bookmark on a message, an act or a note.', bmHere: 'Kept in this browser.', copyAll: 'Copy all', copied: (n) => `Copied: ${n}`,
+      edit: 'Edit', editing: 'Editing your message', editingThread: 'Editing the thread', cancelEdit: 'Stop editing', edited: 'edited', history: 'Edit history', now: 'Now', original: 'Original',
       remove: 'Remove', makeTask: 'Make a task', pickProject: 'Which project is the task for?', noProjects: 'No projects to pick from.',
       tf: { title: 'New task', name: 'Title', project: 'Project', personal: 'No project (personal)', alsoFor: 'Also for', personalMade: 'Personal task made', pickProject: 'Pick a project…', assignee: 'Assigned to', nobody: 'Nobody yet', me: '(you)',
         phase: 'Phase', noPhase: 'No phase', status: 'Status', priority: 'Priority', start: 'Start', due: 'Due', notes: 'Notes',
@@ -127,6 +128,7 @@
       attach: 'Прикачи', attachTitle: 'Прикачи', findItems: 'Најди задача, проект, тема…', pasteLink: 'Или залепи линк од студиото (https://…andhitektura.com/…)',
       file: 'Датотека од овој компјутер', fileInWindow: 'Датотеки: во прозорецот за разговор', uploading: 'Се прикачува…', uploadFailed: 'Прикачувањето не успеа', tooBig: 'Датотеки до 25 MB',
       bookmark: 'Обележи', bookmarked: 'Обележано', unbookmarked: 'Тргнато од обележаните', bookmarks: 'Обележани', noBookmarks: 'Уште нема обележани. Користи го знакот на пораката, актот или белешката.', bmHere: 'Се чуваат во овој прелистувач.', copyAll: 'Копирај сè', copied: (n) => `Копирани: ${n}`,
+      edit: 'Уреди', editing: 'Ја уредуваш пораката', editingThread: 'Ја уредуваш темата', cancelEdit: 'Откажи уредување', edited: 'уредено', history: 'Историја на уредувања', now: 'Сега', original: 'Оригинал',
       remove: 'Отстрани', makeTask: 'Направи задача', pickProject: 'За кој проект е задачата?', noProjects: 'Нема проекти за избор.',
       tf: { title: 'Нова задача', name: 'Наслов', project: 'Проект', personal: 'Без проект (лична)', alsoFor: 'Исто и за', personalMade: 'Направена е лична задача', pickProject: 'Избери проект…', assignee: 'Доделено на', nobody: 'Никој засега', me: '(ти)',
         phase: 'Фаза', noPhase: 'Без фаза', status: 'Статус', priority: 'Приоритет', start: 'Почеток', due: 'Рок', notes: 'Белешки',
@@ -168,6 +170,7 @@
     clip: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>',
     mark: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>',
     task: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 12.5l3 3 5.5-6"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4z"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     link: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
@@ -333,7 +336,16 @@
 .sb-m{position:relative}
 .sb-macts{position:absolute;top:-10px;right:4px;display:none;gap:2px;background:#1c1c1c;border:1.5px solid #555;border-radius:8px;padding:1px}
 .sb-mine .sb-macts{right:auto;left:4px}
-.sb-m:hover .sb-macts,.sb-m:focus-within .sb-macts{display:flex}
+.sb-m:hover .sb-macts,.sb-m:focus-within .sb-macts,.sb-root:hover .sb-macts,.sb-root:focus-within .sb-macts{display:flex}
+.sb-th.sb-root{position:relative}
+.sb-ed{all:unset;cursor:pointer;font-size:11px;color:#8c8c8c;text-decoration:underline dotted;margin-left:4px;white-space:nowrap}
+.sb-mine .sb-mb .sb-ed{color:#666}
+.sb-ed:hover{color:#f0c84b}
+.sb-pend.sb-editing{color:#f0c84b;font-weight:700;padding-bottom:4px}.sb-pend.sb-editing span{flex:1}
+.sb-ver{background:#262626;border-left:4px solid #555;border-radius:10px;padding:7px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sb-ver.sb-cur{border-left-color:#f0c84b}
+.sb-ver small{display:block;font-size:11px;color:#8c8c8c;margin-bottom:3px}
+.sb-ver b{display:block}
 .sb-macts .sb-ib{width:24px;height:24px}.sb-macts .sb-ib svg{width:14px;height:14px}
 .sb-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center;margin-top:6px;padding:7px 9px;border:1.5px solid #555;border-radius:10px;background:#232323;color:#e1e1e1!important;text-decoration:none!important;white-space:normal}
 .sb-item:hover{border-color:#f0c84b}
@@ -1177,26 +1189,41 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       + `<span>${esc(m.author_name)} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
       + `<em>${esc(n ? t.replies(n) : t.noReplies)}</em></button>`;
   }
+  function msgActs(m) {
+    const t = T[lang()];
+    if (m.deleted) return '';
+    const b = (act, icon, text) => `<button type="button" class="sb-ib" data-mact="${act}" data-m="${m.id}" title="${esc(text)}" aria-label="${esc(text)}">${icon}</button>`;
+    return `<span class="sb-macts">${b('mark', ICON.mark, t.bookmark)}${b('task', ICON.task, t.makeTask)}${m.author_email === chat.me?.email ? b('edit', ICON.edit, t.edit) : ''}</span>`;
+  }
+  const edMark = (m) => (m.edited_at && !m.deleted ? `<button type="button" class="sb-ed" data-edits="${m.id}" title="${esc(T[lang()].history)}">(${esc(T[lang()].edited)})</button>` : '');
   function rootCard(m) { // the thread itself, on top of its replies
     const t = T[lang()];
-    return `<div class="sb-th sb-root"><b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}</span>`
+    return `<div class="sb-th sb-root">${msgActs(m)}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
       + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
   }
   function msgHtml(m, prev) {
     const mine = m.author_email === chat.me?.email;
     const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
     const t = T[lang()];
-    const acts = m.deleted ? '' : `<span class="sb-macts"><button type="button" class="sb-ib" data-mact="mark" data-m="${m.id}" title="${esc(t.bookmark)}" aria-label="${esc(t.bookmark)}">${ICON.mark}</button>`
-      + `<button type="button" class="sb-ib" data-mact="task" data-m="${m.id}" title="${esc(t.makeTask)}" aria-label="${esc(t.makeTask)}">${ICON.task}</button></span>`;
+    const acts = msgActs(m);
     return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
-      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
+      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item) + edMark(m)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
     const c = chat.open;
     if (!panel || !c || chat.pick || chat.view !== 'chat') return;
     const t = T[lang()];
+    if (chat.hist) { // the versions of an edited message, newest first
+      const l = chat.hist.list;
+      panel.innerHTML = `<div class="sb-ph"><button type="button" class="sb-ib" data-act="histback" title="${esc(t.back)}" aria-label="${esc(t.back)}">${ICON.back}</button><b>${esc(t.history)}</b></div>`
+        + `<div class="sb-msgs">${l ? l.map((v, i) => `<div class="sb-ver${v.current ? ' sb-cur' : ''}"><small>${esc(v.current ? t.now + ' · ' : i === l.length - 1 ? t.original + ' · ' : '')}${esc(fmtTime(v.written_at))}</small>${v.title ? `<b>${esc(v.title)}</b>` : ''}${v.body ? formatMessage(v.body) : ''}</div>`).join('') : '<p class="sb-pnote">…</p>'}</div>`;
+      paintDock();
+      return;
+    }
     const draft = keepDraft ? panel.querySelector('textarea')?.value || '' : '';
     const ttlDraft = keepDraft ? panel.querySelector('.sb-ttl')?.value || '' : '';
+    const ed = chat.editing;
+    const edRoot = !!ed && c.threaded && !ed.parent_id;
     const fav = !!c.fav;
     const th = chat.thread;
     const newThread = c.threaded && !th;
@@ -1209,7 +1236,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       <button type="button" class="sb-ib${fav ? ' sb-faved' : ''}" data-act="fav" title="${esc(fav ? t.unstar : t.star)}" aria-label="${esc(fav ? t.unstar : t.star)}">${ICON.star}</button>
       <button type="button" class="sb-ib" data-act="popout" title="${esc(t.popout)}" aria-label="${esc(t.popout)}">${ICON.pop}</button></div>
       <div class="sb-msgs">${list}</div>
-      ${newThread ? `<input class="sb-ttl" type="text" maxlength="120" placeholder="${esc(t.titleReq)}" aria-label="${esc(t.titleReq)}" value="${esc(ttlDraft)}">` : ''}
+      ${ed ? `<div class="sb-pend sb-editing"><span>✎ ${esc(edRoot ? t.editingThread : t.editing)}</span><button type="button" class="sb-ib" data-act="unedit" title="${esc(t.cancelEdit)}" aria-label="${esc(t.cancelEdit)}">${ICON.x}</button></div>` : ''}
+      ${(newThread && !ed) || edRoot ? `<input class="sb-ttl" type="text" maxlength="120" placeholder="${esc(t.titleReq)}" aria-label="${esc(t.titleReq)}" value="${esc(ttlDraft)}">` : ''}
       ${chat.pending ? `<div class="sb-pend">${itemCard(chat.pending)}<button type="button" class="sb-ib" data-act="unattach" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">${ICON.x}</button></div>` : ''}
       <form class="sb-cmp"><button type="button" class="sb-ib sb-att" data-act="attach" title="${esc(t.attach)}" aria-label="${esc(t.attach)}">${ICON.clip}</button><span class="sb-tw"><textarea rows="1" aria-label="${esc(ph)}"></textarea>${rotHtml(ph + ', ' + t.orTry)}</span>
       <button type="submit" class="sb-ib" title="${esc(t.send)}" aria-label="${esc(t.send)}">${ICON.send}</button></form>`;
@@ -1239,6 +1267,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (!id && email) id = (await hubApi('conversations', { kind: 'dm', with: email })).id;
       const c = await hubApi(`c/${id}`);
       chat.open = c; chat.msgs = c.messages || []; chat.pending = null; chat.view = 'chat'; chat.thread = null; chat.lastId = c.last_id || 0;
+      chat.editing = null; chat.hist = null;
+      chat.editSince = chat.msgs.reduce((a, m) => [a, m.created_at, m.edited_at, m.last_reply_at].filter(Boolean).sort().pop(), '') || '1970-01-01T00:00:00.000Z';
       renderConv();
       if (!touch()) panel.querySelector('textarea')?.focus();
       markRead();
@@ -1246,11 +1276,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     } catch (e) { chat.failed = true; chat.open = null; renderList(); }
   }
   function closeConv() {
+    chat.editing = null; chat.hist = null;
     if (chat.thread) { chat.thread = null; renderConv(true); return; } // from a thread back to the channel's threads
     chat.open = null; chat.msgs = []; chat.pending = null; loadConvs().then(renderList); schedule();
   }
   async function openThread(rootId) {
     if (!chat.open) return;
+    chat.editing = null; chat.hist = null;
     try {
       const r = await hubApi(`c/${chat.open.id}/t/${rootId}`);
       chat.thread = { root: r.root, replies: r.replies };
@@ -1261,6 +1293,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   // new messages: threads and replies alike; a reply counts on its thread, and shows when that thread is open
   function takeMsgs(fresh) {
     for (const m of fresh) {
+      if (m.id <= (chat.lastId || 0)) { if (m.edited_at) mergeEdit(m); continue; } // an edit of one already here
       chat.lastId = Math.max(chat.lastId || 0, m.id);
       const has = (list) => list.some((x) => x.id === m.id);
       if (!chat.open.threaded || !m.parent_id) { if (!has(chat.msgs)) chat.msgs.push(m); continue; }
@@ -1275,7 +1308,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     if (!chatShown() || document.hidden) return;
     if (chat.open) {
       try {
-        const fresh = await hubApi(`c/${chat.open.id}/messages?after=${chat.lastId || 0}`);
+        const fresh = await hubApi(`c/${chat.open.id}/messages?after=${chat.lastId || 0}&since=${encodeURIComponent(chat.editSince || '1970-01-01T00:00:00.000Z')}`);
         if (fresh.length && chat.open) {
           const box = panel.querySelector('.sb-msgs');
           const atEnd = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
@@ -1312,10 +1345,60 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   async function logAct(m, kind, data) {
     try { const r = await hubApi(`m/${m.id}/activity`, { kind, data }); m.acts = r.acts; if (chat.open && chat.view === 'chat' && !chat.pick) renderConv(true); } catch (e) { /* done anyway */ }
   }
+  // Editing one of my messages (a thread's title and first message too): the text box takes it, Send saves.
+  function startEdit(m) {
+    if (!chat.editing) chat.draft = { body: panel.querySelector('textarea')?.value || '', title: panel.querySelector('.sb-ttl')?.value || '' };
+    chat.editing = m;
+    renderConv();
+    const ta = panel.querySelector('textarea');
+    ta.value = m.body || '';
+    const ttl = panel.querySelector('.sb-ttl');
+    if (ttl) ttl.value = m.title || '';
+    paintPanelRot();
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  }
+  function stopEdit() {
+    chat.editing = null;
+    renderConv();
+    const ta = panel.querySelector('textarea');
+    if (ta) ta.value = chat.draft?.body || '';
+    const ttl = panel.querySelector('.sb-ttl');
+    if (ttl) ttl.value = chat.draft?.title || '';
+    chat.draft = null;
+    paintPanelRot();
+  }
+  async function showHist(id) {
+    chat.hist = { id, list: null };
+    renderConv();
+    try { chat.hist.list = await hubApi(`m/${id}/edits`); } catch (e) { chat.hist = null; toast(T[lang()].failed); }
+    renderConv();
+  }
+  function mergeEdit(m) { // the same message wherever it shows (the channel's list, the open thread)
+    for (const x of [...chat.msgs, ...(chat.thread ? [chat.thread.root, ...chat.thread.replies] : [])]) {
+      if (x.id === m.id) Object.assign(x, { body: m.body, title: m.title, edited_at: m.edited_at, mentions: m.mentions });
+    }
+    if (m.edited_at && m.edited_at > (chat.editSince || '')) chat.editSince = m.edited_at;
+  }
+  async function saveEdit(form) {
+    const m = chat.editing, ta = form.querySelector('textarea'), ttl = panel.querySelector('.sb-ttl');
+    const b = { body: ta.value.trim() };
+    if (ttl) { b.title = ttl.value.trim(); if (!b.title) { ttl.classList.add('sb-need'); ttl.focus(); toast(T[lang()].needTitle); return; } }
+    chat.sending = true;
+    try {
+      mergeEdit(await hubApi(`m/${m.id}/edit`, b));
+      chat.editing = null;
+      renderConv();
+      const t2 = panel.querySelector('textarea');
+      if (t2) t2.value = chat.draft?.body || '';
+      chat.draft = null;
+      paintPanelRot();
+    } catch (e) { toast(T[lang()].failed); } finally { chat.sending = false; }
+  }
   async function sendMsg(form) {
     const ta = form.querySelector('textarea');
     const body = ta.value.trim();
     if (!chat.open || chat.sending) return; // a second tap on Send while the first is still on its way
+    if (chat.editing) return saveEdit(form);
     if (body.startsWith('/') && panelCommand(body)) { ta.value = ''; paintPanelRot(); return; }
     if (!body && !chat.pending) return;
     const ttlIn = panel.querySelector('.sb-ttl');
@@ -1441,6 +1524,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   // Nothing remembered yet: the Chat tab, so the chat is open on a first visit. Closing remembers '-' (closed).
   const remembered = () => {
     if (window.matchMedia('(max-width: 640px)').matches) return '';
+    if (current !== 'hub') return ''; // projects, atlas, codes open with the panel shut (Toshe, 1 Dec); ANDi opens it
     let v = null;
     try { v = localStorage.getItem(SIDE_KEY); } catch (e) { /* private window */ }
     return v === null || v === '' ? 'chat' : v === '-' ? '' : v;
@@ -1761,8 +1845,11 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
         const m = chat.msgs.find((x) => x.id === id) || (chat.thread && (chat.thread.root.id === id ? chat.thread.root : chat.thread.replies.find((x) => x.id === id)));
         if (m && mact.dataset.mact === 'mark') bookmarkMsg(m);
         if (m && mact.dataset.mact === 'task') openTaskBox(m, chat.open);
+        if (m && mact.dataset.mact === 'edit') startEdit(m);
         return;
       }
+      const eh = e.target.closest('[data-edits]');
+      if (eh) return showHist(Number(eh.dataset.edits));
       const thr = e.target.closest('[data-thread]');
       if (thr) return openThread(Number(thr.dataset.thread));
       const prow = e.target.closest('[data-pi]');
@@ -1774,6 +1861,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (act === 'file') return attachFile();
       if (act === 'tochat') return showView('chat');
       if (act === 'back') return closeConv();
+      if (act === 'unedit') return stopEdit();
+      if (act === 'histback') { chat.hist = null; renderConv(true); return; }
       if (act === 'popout') { popout(chat.open?.id); return; }
       if (act === 'fav' && chat.open) return toggleFav(chat.open.id, null, !chat.open.fav);
       const row = e.target.closest('.sb-row');
@@ -1792,7 +1881,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (e.target.classList?.contains('sb-ttl') && e.key === 'Enter') { e.preventDefault(); panel.querySelector('textarea')?.focus(); }
       if (e.target.tagName === 'TEXTAREA') {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(e.target.form); }
-        if (e.key === 'Escape') { e.stopPropagation(); closeConv(); }
+        if (e.key === 'Escape') { e.stopPropagation(); if (chat.editing) stopEdit(); else closeConv(); }
       }
     });
     panel.addEventListener('input', (e) => {
