@@ -21,6 +21,9 @@
  *   studioBar.setStaff(true|false)
  *   studioBar.onLang(fn)       what the language button does (the app switches and re-renders); without it the
  *                              button only flips <html lang>
+ *   studioBar.setLang('en'|'mk')   change the person's primary language (kept in the hub, /api/chat/prefs; every
+ *                              site starts in it) and switch this page; the language button does the same
+ *   studioBar.personName(p)    a person's name for the page's language (name_en / name_mk, the other when empty)
  *   studioBar.onSearch(fn)     search for ANDi's bubble: fn(text) returns (a promise of) [{ title, sub, href }], shown
  *                              above the bubble as you type; Enter opens the first. Without it the bubble only writes
  *                              to people. (An fn that returns nothing is called once, on Enter.)
@@ -505,6 +508,19 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   let appsBox, wrap, prof, popProf, tbar, side, sideTabsEl, sideBody, sideCur = null, sideShown = null, extraTabs = [];
 
   const initials = (n) => String(n || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  // A person's name in the page's language: name_en / name_mk (from the projects app's People), the other one when
+  // it is empty, then the plain `name`. `key` is for joined names (who / who_en / who_mk).
+  const pn = (p, key = 'name') => (p ? (lang() === 'mk' ? p[key + '_mk'] || p[key + '_en'] : p[key + '_en'] || p[key + '_mk']) || p[key] || '' : '');
+  // The name to show for an email (a message's author, the last writer in a chat): the team member's, in the page's
+  // language; `fallback` (the name saved with the message) for anyone not on the list.
+  // the signed-in person's name: from the team list once the chat has loaded it (it has both names), else as given
+  const myName = () => (user ? nameOf(user.email, pn(user)) || user.email : '');
+  const nameOf = (email, fallback) => {
+    const e = String(email || '').toLowerCase();
+    let p = null;
+    try { p = e && (chat.people || []).find((x) => x.email === e); } catch (err) { /* the chat isn't set up yet */ }
+    return (p && pn(p)) || fallback || e.split('@')[0];
+  };
   const visible = () => APPS.filter((a) => staff || !a.staff || a.id === current);
 
   function renderBrand(el) {
@@ -532,13 +548,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     if (!prof) return;
     const t = T[lang()];
     if (user) {
-      prof.innerHTML = `<span class="sb-av" aria-hidden="true">${esc(initials(user.name || user.email))}</span><span class="sb-pname">${esc(user.name || user.email)}</span>${ICON.chev.replace('<svg', '<svg class="sb-chev"')}`;
+      prof.innerHTML = `<span class="sb-av" aria-hidden="true">${esc(initials(myName()))}</span><span class="sb-pname">${esc(myName())}</span>${ICON.chev.replace('<svg', '<svg class="sb-chev"')}`;
     } else {
       prof.innerHTML = `<span class="sb-av sb-anon" aria-hidden="true">${ICON.person}</span>`;
     }
     prof.title = t.profile;
     prof.setAttribute('aria-label', t.profile);
-    const who = user ? `<div class="sb-who"><span class="sb-av" aria-hidden="true">${esc(initials(user.name || user.email))}</span><span><span class="sb-t">${esc(user.name || '')}</span><span class="sb-s">${esc(user.email || '')}</span></span></div>` : '';
+    const who = user ? `<div class="sb-who"><span class="sb-av" aria-hidden="true">${esc(initials(myName()))}</span><span><span class="sb-t">${esc(myName())}</span><span class="sb-s">${esc(user.email || '')}</span></span></div>` : '';
     const own = items.map((it, i) => (it.href
       ? `<a class="sb-act" href="${esc(it.href)}" data-i="${i}">${esc(it.label)}</a>`
       : `<button type="button" class="sb-act" data-i="${i}">${esc(it.label)}</button>`)).join('');
@@ -597,7 +613,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     return (dirLoad ||= Promise.all([hubApi('people'), hubApi('conversations')]).then(([people, convs]) => {
       const meEmail = convs.me?.email;
       dir = [
-        ...people.filter((p) => p.email !== meEmail).map((p) => ({ kind: 'person', name: p.name, email: p.email })),
+        ...people.filter((p) => p.email !== meEmail).map((p) => ({ kind: 'person', get name() { return pn(p); }, also: [p.name_en, p.name_mk].join(' '), email: p.email })),
         ...convs.conversations.filter((c) => c.kind !== 'dm' && c.title).map((c) => ({ kind: 'channel', name: c.title, id: c.id })),
       ];
       return dir;
@@ -666,7 +682,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       return note(`${esc(T[lang()].noHub)} · <a href="https://hub.andhitektura.com/#/~chat" target="_blank" rel="noopener">${esc(T[lang()].openHub)}</a>`);
     }
     const n = q.trim().toLowerCase();
-    shown = list.filter((x) => !n || x.name.toLowerCase().includes(n)).slice(0, 8);
+    shown = list.filter((x) => !n || `${x.name} ${x.also || ''}`.toLowerCase().includes(n)).slice(0, 8);
     if (!shown.length) return note(esc(T[lang()].noMatch));
     sel = Math.min(sel, shown.length - 1);
     sug.innerHTML = shown.map((x, i) => `<li role="option" data-i="${i}" aria-selected="${i === sel}">${x.kind === 'person'
@@ -849,7 +865,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const messageItem = (m, conv) => ({
     kind: 'message', app: 'hub', ref: String(m.id),
     title: String(m.body || m.item?.title || '').replace(/[*_`~>#]/g, '').trim().slice(0, 120) || '…',
-    subtitle: `${m.author_name} · ${conv ? convTitle(conv) : ''}`.replace(/ · $/, ''),
+    subtitle: `${nameOf(m.author_email, m.author_name)} · ${conv ? convTitle(conv) : ''}`.replace(/ · $/, ''),
     url: `${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`,
   });
   // A task from a message: the projects app opens its new-task form, filled in (#/p/:id/board?newtask=…&notes=…).
@@ -949,7 +965,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   // Whom the task is assigned to: one checkbox per person (several can be ticked); `keep` stays ticked if listed.
   function paintWho(list, keep) {
     const t = T[lang()].tf;
-    tf.el.querySelector('.sb-tf-who div').innerHTML = list.map((x) => `<label><input type="checkbox" name="assignee" value="${x.id}"${keep.includes(x.id) ? ' checked' : ''}> ${esc(x.name || x.email || '?')}${x.id === projMe?.id ? ' ' + esc(t.me) : ''}</label>`).join('')
+    tf.el.querySelector('.sb-tf-who div').innerHTML = list.map((x) => `<label><input type="checkbox" name="assignee" value="${x.id}"${keep.includes(x.id) ? ' checked' : ''}> ${esc(pn(x) || x.email || '?')}${x.id === projMe?.id ? ' ' + esc(t.me) : ''}</label>`).join('')
       || `<small>${esc(t.nobody)}</small>`;
   }
   const whoTicked = () => [...tf.el.querySelectorAll('[name="assignee"]:checked')].map((x) => Number(x.value));
@@ -987,7 +1003,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (!taskPeople) taskPeople = (await projApi('people/directory')).people || [];
       if (!tf || tf.el !== el || el.querySelector('[name="project"]').value) return;
       const others = taskPeople.filter((x) => x.id !== projMe?.id);
-      ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"> ${esc(x.name || '?')}</label>`).join('');
+      ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"> ${esc(pn(x) || '?')}</label>`).join('');
       ppl.hidden = !others.length;
       el.querySelector('[name="phase_id"]').innerHTML = `<option value="">—</option>`;
       personalWho([projMe?.id]);
@@ -998,7 +1014,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   function personalWho(keep) {
     if (!tf || tf.project) return;
     const picked = [...tf.el.querySelectorAll('[name="person"]:checked')].map((x) => Number(x.value));
-    const list = [{ id: projMe?.id, name: projMe?.name }, ...(taskPeople || []).filter((x) => picked.includes(x.id))].filter((x) => x.id);
+    const list = [projMe || {}, ...(taskPeople || []).filter((x) => picked.includes(x.id))].filter((x) => x.id);
     paintWho(list, keep || whoTicked());
   }
   function taskMsg(text) { if (tf) tf.el.querySelector('.sb-tf-msg').textContent = text; }
@@ -1161,7 +1177,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const convTitle = (c) => {
     if (c.kind !== 'dm') return c.title;
     const other = (c.members || []).find((m) => m.email !== chat.me?.email) || (c.members || [])[0];
-    return other ? other.name : T[lang()].direct;
+    return other ? pn(other) : T[lang()].direct;
   };
   const totalUnread = () => (chat.convs || []).reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0);
   function paintBadge() {
@@ -1173,16 +1189,18 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   async function loadConvs() {
     try {
       const [r, people] = await Promise.all([hubApi('conversations'), chat.people ? chat.people : hubApi('people')]);
+      const first = !chat.people;
       chat.convs = r.conversations; chat.me = r.me; chat.people = people; chat.failed = false;
+      if (first) renderProfile(); // now with the name in both languages
     } catch (e) { chat.failed = true; }
     paintBadge();
   }
   function rowHtml(x) {
     const c = x.conv;
     const unread = c && !c.muted ? c.unread || 0 : 0;
-    const icon = x.person ? `<span class="sb-av${x.person.bot ? ' sb-bot' : ''}" aria-hidden="true">${esc(initials(x.person.name))}</span>`
+    const icon = x.person ? `<span class="sb-av${x.person.bot ? ' sb-bot' : ''}" aria-hidden="true">${esc(initials(pn(x.person)))}</span>`
       : `<span class="sb-hash${c.kind === 'context' ? ' sb-ctx' : ''}" aria-hidden="true">#</span>`;
-    const sub = c && c.last_id ? `${c.last_name}: ${(c.last_body || T[lang()].deleted).replace(/\*\*/g, '')}` : (x.person ? (x.person.bot ? T[lang()].notebook : x.person.email) : '');
+    const sub = c && c.last_id ? `${nameOf(c.last_email, c.last_name)}: ${(c.last_body || T[lang()].deleted).replace(/\*\*/g, '')}` : (x.person ? (x.person.bot ? T[lang()].notebook : x.person.email) : '');
     const fav = !!(c && c.fav);
     return `<div class="sb-row${unread ? ' sb-unr' : ''}" role="button" tabindex="0" data-conv="${c ? c.id : ''}" data-email="${x.person ? esc(x.person.email) : ''}">${icon}
       <span><span class="sb-rt">${esc(x.name)}</span><span class="sb-rs">${esc(sub)}</span></span>
@@ -1201,7 +1219,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     const meEmail = chat.me?.email;
     const order = (a, b) => !!b.person?.bot - !!a.person?.bot || ((b.conv?.unread || 0) > 0) - ((a.conv?.unread || 0) > 0) || String(b.conv?.last_at || '').localeCompare(String(a.conv?.last_at || '')) || a.name.localeCompare(b.name);
     const dmOf = (email) => chat.convs.find((c) => c.kind === 'dm' && (c.members || []).some((m) => m.email === email));
-    const contacts = (chat.people || []).filter((p) => p.email !== meEmail).map((p) => ({ name: p.name, person: p, conv: dmOf(p.email) }));
+    const contacts = (chat.people || []).filter((p) => p.email !== meEmail).map((p) => ({ name: pn(p), person: p, conv: dmOf(p.email) }));
     const rooms = chat.convs.filter((c) => c.kind !== 'dm' && (c.joined || c.fav)).map((c) => ({ name: c.title, conv: c }));
     const all = [...contacts, ...rooms];
     const favs = all.filter((x) => x.conv?.fav).sort(order);
@@ -1212,13 +1230,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       ${!ch.length && !favs.some((x) => !x.person) ? `<p class="sb-pnote">${esc(t.empty)}</p>` : ''}
       <a class="sb-more" href="${HUB_URL}/#/~chat"${HUB ? ' target="_blank" rel="noopener"' : ''}>${esc(t.allChannels)} →</a></div>`;
   }
-  const actsLine = (m) => (m.acts && m.acts.length ? `<div class="sb-acts">${m.acts.map((a) => esc(`${a.name} ${T[lang()].acts[a.kind] || a.kind}`)).join(' · ')}</div>` : '');
+  const actsLine = (m) => (m.acts && m.acts.length ? `<div class="sb-acts">${m.acts.map((a) => esc(`${nameOf(a.email, a.name)} ${T[lang()].acts[a.kind] || a.kind}`)).join(' · ')}</div>` : '');
   function threadRow(m) {
     const t = T[lang()];
     const n = m.reply_count || 0;
     const sn = String(m.body || m.item?.title || '').replace(/[*_`~>#]/g, '').replace(/\s+/g, ' ').trim();
     return `<button type="button" class="sb-th${m.announce ? ' sb-ann' : ''}" data-thread="${m.id}">${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || sn.slice(0, 60) || '…')}</b>`
-      + `<span>${esc(m.author_name)} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
+      + `<span>${esc(nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
       + `<em>${esc(n ? t.replies(n) : t.noReplies)}</em></button>`;
   }
   function msgActs(m) {
@@ -1230,7 +1248,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const edMark = (m) => (m.edited_at && !m.deleted ? `<button type="button" class="sb-ed" data-edits="${m.id}" title="${esc(T[lang()].history)}">(${esc(T[lang()].edited)})</button>` : '');
   function rootCard(m) { // the thread itself, on top of its replies
     const t = T[lang()];
-    return `<div class="sb-th sb-root${m.announce ? ' sb-ann' : ''}">${msgActs(m)}${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
+    return `<div class="sb-th sb-root${m.announce ? ' sb-ann' : ''}">${msgActs(m)}${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
       + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
   }
   function msgHtml(m, prev) {
@@ -1238,7 +1256,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
     const t = T[lang()];
     const acts = msgActs(m);
-    return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
+    return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
       <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item) + edMark(m)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
@@ -2041,10 +2059,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       lb.type = 'button';
       lb.className = 'sb-lang';
       const paintLang = () => { lb.textContent = lang().toUpperCase(); lb.title = `${lang().toUpperCase()} → ${T[lang()].lang}`; lb.setAttribute('aria-label', T[lang()].lang); };
-      lb.addEventListener('click', () => {
-        if (langFn) return langFn();
-        document.documentElement.lang = lang() === 'mk' ? 'en' : 'mk';
-      });
+      lb.addEventListener('click', () => setLang(lang() === 'mk' ? 'en' : 'mk'));
       const a = document.createElement('a');
       a.className = 'sb-brand';
       a.href = home;
@@ -2117,13 +2132,37 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     document.addEventListener('keydown', onShortcut);
     if (remembered() && findTab(remembered())) openSide(remembered()); // the tab left open on the last page
     new MutationObserver(() => { renderSwitch(); renderProfile(); fit(); renderUtils(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    loadLangPref();
+  }
+
+  // Primary language: one choice per person, kept in the hub (GET / POST /api/chat/prefs {lang}), so it follows them
+  // to every studio site and device. Each page starts in it; the EN/MK button and the hub's Settings page change it.
+  // Names follow too: every page shows a person's name for its language (name_en / name_mk).
+  let langPrefDone = false;
+  function switchLang(l) { // the page switches (the app's own handler, which re-renders); without one only <html lang>
+    if ((l !== 'en' && l !== 'mk') || l === lang()) return;
+    if (langFn) langFn(); else document.documentElement.lang = l;
+  }
+  function setLang(l) {
+    if (l !== 'en' && l !== 'mk') return;
+    switchLang(l);
+    langPrefDone = true; // a choice made on this page wins over a preference still loading
+    hubApi('prefs', { lang: l }).catch(() => {}); // signed out of the hub, or offline: the page still switches
+  }
+  function loadLangPref() {
+    const apply = () => hubApi('prefs').then((r) => { if (!langPrefDone && r && r.lang) switchLang(r.lang); langPrefDone = true; }).catch(() => {});
+    // the apps hand over their language handler (onLang) when the page has loaded
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(apply, 0));
+    else setTimeout(apply, 0);
   }
 
   window.studioBar = {
-    setUser(u) { user = u && (u.name || u.email) ? { name: u.name || '', email: u.email || '' } : null; renderProfile(); fit(); },
+    setUser(u) { user = u && (u.name || u.name_en || u.name_mk || u.email) ? { name: u.name || '', name_en: u.name_en || '', name_mk: u.name_mk || '', email: u.email || '' } : null; renderProfile(); fit(); },
+    personName: (p) => pn(p),
     setMenu(list) { items = Array.isArray(list) ? list.filter((x) => x && x.label) : []; renderProfile(); },
     setStaff(v) { staff = !!v; renderSwitch(); renderProfile(); },
     onLang(fn) { langFn = typeof fn === 'function' ? fn : null; },
+    setLang, // the hub's Settings page: change the primary language (saved for the person, and this page switches)
     onSearch(fn) { searchFn = typeof fn === 'function' ? fn : null; if (input) placeholder(); paintSearchClass(); },
     formatMessage,
     itemCard,
