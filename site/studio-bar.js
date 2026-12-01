@@ -497,7 +497,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
 html .sb-side{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + 74px);height:calc(100vh - 112px);height:calc(100dvh - 112px)}
 @media (max-width:640px){html .sb-side{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 55px);height:calc(100vh - 135px);height:calc(100dvh - 135px)}}
 html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(var(--sb-vvh,100dvh) - 16px)}
-@media (max-width:640px){html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side{z-index:960;inset:0;width:auto;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}html.sb-kb:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side{top:var(--sb-vvt,0px);bottom:auto;height:var(--sb-vvh,100dvh);padding-bottom:0}html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-andi{display:none}}
+@media (max-width:640px){html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side,.sb-side.sb-full{z-index:960;inset:0;width:auto;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}html.sb-kb:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-side,html.sb-kb .sb-side.sb-full{top:var(--sb-vvt,0px);bottom:auto;height:var(--sb-vvh,100dvh);padding-bottom:0}html:has(.sb-side :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=file])):focus) .sb-andi,html:has(.sb-side.sb-full) .sb-andi{display:none}}
 .sb-ghost{position:fixed;z-index:950;pointer-events:none;margin:0}
 `;
 
@@ -1318,7 +1318,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   function closeConv() {
     chat.editing = null; chat.hist = null;
     if (chat.thread) { chat.thread = null; renderConv(true); return; } // from a thread back to the channel's threads
-    chat.open = null; chat.msgs = []; chat.pending = null; loadConvs().then(renderList); schedule();
+    chat.open = null; chat.msgs = []; chat.pending = null; paintDock(); loadConvs().then(renderList); schedule();
   }
   async function openThread(rootId) {
     if (!chat.open) return;
@@ -1603,6 +1603,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     if (inSide && bub.parentNode !== dock) dock.appendChild(bub);
     if (!inSide && bub.parentNode !== andi) andi.prepend(bub);
     dock.hidden = !inSide || (sideCur === 'chat' && !!chat.open && !bub.classList.contains('sb-tmode'));
+    side.classList.toggle('sb-full', sideCur === 'chat' && !!chat.open); // a conversation fills the phone's screen (CSS)
   }
   // The change between ANDi's box and the panel: the box folds flat and into a dot, the panel opens out of the dot
   // (flat first, then up); closing runs it backwards.
