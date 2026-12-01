@@ -484,7 +484,15 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
 .sb-dock .sb-rot{color:#8c8c8c}.sb-dock .sb-rot-c b{color:#e1e1e1}
 .sb-dock .sb-bub-to{background:#e1e1e1;color:#232323}
 .sb-dock .sb-sug{max-height:min(50vh,360px)}
-.sb-dock .sb-tf{max-height:none;overflow:auto;border-radius:10px;box-shadow:none}
+.sb-dock .sb-tf{max-height:none;overflow:auto;border-radius:10px;box-shadow:none;background:#262626;color:#e1e1e1;color-scheme:dark}
+.sb-dock .sb-tf label,.sb-dock .sb-tf-ppl{color:#afafaf}
+.sb-dock .sb-tf :is(input,select,textarea){background:#2c2c2c;color:#e1e1e1;border-color:#444}
+.sb-dock .sb-tf :is(input,select,textarea):focus{border-color:#f0c84b}
+.sb-dock .sb-tf .sb-tf-ppl label{color:#e1e1e1}
+.sb-dock .sb-tf-b button{border-color:#e1e1e1;color:#e1e1e1}
+.sb-dock .sb-tf-b [data-tf="create"]{background:#f0c84b;color:#232323;border-color:#f0c84b}
+.sb-dock .sb-tf-b [data-tf="full"]{border-color:transparent}
+.sb-dock .sb-tf-msg{color:#f08a8a}
 .sb-dock:has(.sb-tmode){overflow:auto}
 html .sb-side{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + 74px);height:calc(100vh - 112px);height:calc(100dvh - 112px)}
 @media (max-width:640px){html .sb-side{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 55px);height:calc(100vh - 135px);height:calc(100dvh - 135px)}}
@@ -875,6 +883,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     if (!m.id) return m.page && m.body !== m.page ? m.page : '';
     return `${m.body || ''}${m.item ? `\n\n${m.item.title}: ${m.item.url}` : ''}\n\n${T[lang()].fromChat} (${m.author_name}${conv ? ', ' + convTitle(conv) : ''}): ${HUB_URL}/#/~chat/${m.conv_id}/${m.id}`.trim().slice(0, 7900);
   }
+  // The task form and the link form open inside the panel, as ANDi's box does: on every site, panel open or shut.
+  function toPanel() { if (andi && !sideCur) toggleAndi(true, true); }
   async function openTaskBox(msg, conv) {
     if (!andi) return;
     closeTaskBox();
@@ -897,6 +907,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       + `<label class="sb-tf-w">${esc(t.notes)}<textarea name="notes" rows="3" maxlength="8000">${esc(taskNotesOf(msg, conv))}</textarea></label>`
       + `<p class="sb-tf-msg" role="alert"></p>`
       + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="button" data-tf="full">${esc(t.openFull)}</button><button type="submit" data-tf="create">${esc(t.create)}</button></div>`;
+    toPanel();
     bub.prepend(el);
     bub.classList.add('sb-tmode');
     paintDock();
@@ -1053,6 +1064,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       + `<label class="sb-tf-w">${esc(T[lang()].tf.project)}<select name="project"><option value="">${esc(T[lang()].tf.loading)}</option></select></label>`
       + `<p class="sb-tf-msg" role="alert"></p>`
       + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="submit" data-tf="create">${esc(t.link)}</button></div>`;
+    toPanel();
     bub.prepend(el);
     bub.classList.add('sb-tmode');
     paintDock();
