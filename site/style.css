@@ -1039,9 +1039,9 @@ html.sb-tools #right, html.sb-tools #toggle-right { display: none !important; }
 /* The side panel (chat, bookmarks, links…) floats at the right. On a wide screen the page steps in beside it instead of
    running underneath, so the note is centred in the space between the line and the panel. */
 @media (min-width: 1000px) {
-  html.sb-side-on .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm); }
+  html.sb-side-on .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm + 74px); }
 }
 /* On a wide screen the room is kept even while the panel is shut, so the page stays where it is when ANDi opens. */
 @media (min-width: 1400px) {
-  .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm); }
+  .main { padding-right: calc(var(--sb-side-w, 380px) + 6mm + 74px); }
 }

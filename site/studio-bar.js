@@ -42,8 +42,10 @@
  *                              changes; setBookmarkText(async (item) => text | null) lets the app give the full text
  *                              of its own items for "Copy all".
  * Each tab in the side panel shows its icon before its name. The tools have no buttons in the top bar: the panel's
- * tabs (and the keyboard shortcuts) open them. The panel is 460px wide and runs from under the top bar to ANDi;
- * while it is open, ANDi's box below it lines up with its left edge.
+ * tabs (and the keyboard shortcuts) open them. The panel is 460px wide and runs from under the top bar down to ANDi's
+ * level, beside ANDi (on a phone: full width, above ANDi). While it is open ANDi's box is its last row (the dock); in an
+ * open conversation the chat's own text box takes that place. Opening, the box folds flat into a dot and the panel opens
+ * out of it; closing runs backwards. On a phone nothing takes the focus on opening, so the keyboard waits for a tap.
  * The side panel floats over the page at the right, above ANDi, as a rounded card (<html> has sb-side-on while it is
  * open); the page stays where it is. The last open tab is remembered in
  * this browser and opens again on the next page.
@@ -234,9 +236,9 @@
 .sb-bub{position:relative;margin-bottom:34px;width:230px;max-width:calc(100vw - 92px);transition:width .25s cubic-bezier(.22,1,.36,1)}
 .sb-andi.sb-on .sb-bub{width:360px}
 .sb-bub-box{display:flex;align-items:center;gap:6px;background:#e1e1e1;color:#232323;border-radius:12px 12px 2px 12px;padding:8px 12px;box-shadow:0 6px 22px rgb(0 0 0 / .35)}
-.sb-andi .sb-bub-in{all:unset;flex:1;min-width:0;width:auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px;line-height:1.3;color:#232323!important}
-.sb-andi .sb-bub-in::placeholder{color:#555;opacity:1}
-.sb-andi .sb-bub-in.sb-noph::placeholder{color:transparent}
+:is(.sb-andi,.sb-dock) .sb-bub-in{all:unset;flex:1;min-width:0;width:auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:14px;line-height:1.3;color:#232323!important}
+:is(.sb-andi,.sb-dock) .sb-bub-in::placeholder{color:#555;opacity:1}
+:is(.sb-andi,.sb-dock) .sb-bub-in.sb-noph::placeholder{color:transparent}
 @media (min-width:641px){.sb-andi.sb-on .sb-bub{width:calc(var(--sb-side-w) - 68px)}.sb-andi .sb-bub-box{padding:13px 14px;border-radius:14px 14px 2px 14px}.sb-andi .sb-bub-in{font-size:15px}html .sb-side{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 92px);height:calc(100vh - 192px);height:calc(100dvh - 192px)}}
 .sb-bub-to{flex:none;background:#232323;color:#e1e1e1;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .sb-sug{position:absolute;left:0;right:0;bottom:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#1c1c1c;border:2px solid #555;border-radius:12px;box-shadow:0 10px 32px rgb(0 0 0 / .5);color:#e1e1e1;font-size:14px;max-height:50vh;overflow:auto}
@@ -292,11 +294,14 @@
 .sb-mine .sb-mb{background:#e1e1e1;color:#232323;border-radius:12px 12px 3px 12px}
 .sb-mb a{color:inherit;text-decoration:underline}
 .sb-mb.sb-del{font-style:italic;color:#8c8c8c;background:none;border:1px dashed #555}
-.sb-th{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 9px;border:1.5px solid #383838;border-radius:10px;background:#2c2c2c;cursor:pointer}
-.sb-th:hover,.sb-th:focus-visible{border-color:#555}
-.sb-th b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-th{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 11px 8px 12px;border:1.5px solid #383838;border-left:4px solid #f0c84b;border-radius:10px;background:#262626;cursor:pointer}
+.sb-th:hover,.sb-th:focus-visible{border-color:#555;border-left-color:#f0c84b;background:#2c2c2c}
+.sb-th.sb-root{cursor:default;margin-bottom:4px}
+.sb-th.sb-root .sb-thb{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px;font-size:14px;color:#e1e1e1}
+.sb-th.sb-root .sb-thb a{color:inherit;text-decoration:underline}
+.sb-th b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-th span{display:block;font-size:12px;color:#afafaf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-th em{font-style:normal;color:#f0c84b;font-weight:700;font-size:12px}
+.sb-th em{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;background:#3a3420;font-style:normal;color:#f0c84b;font-weight:700;font-size:12px}
 .sb-mt{font-weight:700;margin-bottom:2px}
 .sb-acts{font-size:11px;color:#7d7d7d;margin:2px 4px 0}
 .sb-mine .sb-acts{text-align:right}
@@ -383,6 +388,8 @@ html.sb-dlg-on .sb-andi,html.sb-no-andi .sb-andi,html.sb-modal .sb-andi{display:
 @media (max-width:640px){.sb-andi:not(.sb-on) .sb-bub{display:none}.sb-andi-btn{width:46px;height:47px}.sb-bub{margin-bottom:28px}.sb-panel{width:calc(100vw - 24px);height:min(480px,calc(100vh - 200px))}}
 @media print{.sb-andi,.sb-side,.sb-tbar,.sb-keys{display:none}}
 html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(var(--sb-vvh,100dvh) - 16px)}
+html.sb-kb .sb-andi{bottom:calc(var(--sb-kbb,0px) + 8px)}
+html.sb-kb.sb-side-on .sb-andi{display:none}
 html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);margin:0 auto}
 .sb-bub.sb-tmode .sb-bub-box,.sb-bub.sb-tmode .sb-sug{display:none}
 .sb-tf{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;max-height:calc(100vh - 140px);overflow:auto;padding:12px 14px;background:#e1e1e1;color:#232323;border-radius:14px 14px 2px 14px;box-shadow:0 6px 22px rgb(0 0 0 / .35);font-size:13px;line-height:1.3;text-align:left}
@@ -450,6 +457,23 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
 .sb-stab::before{width:7px;height:7px}
 }
 @media (max-width:640px){.sb-prof .sb-pname,.sb-prof .sb-chev{display:none}.sb-prof{padding:3px}}
+/* ANDi's box inside the open panel: the panel runs down to ANDi, the box is its last row (the chat's own text box
+   takes its place while a conversation is open) */
+.sb-dock{flex:none;border-top:1.5px solid var(--line,#333);padding:8px;max-height:75%;overflow:visible;display:flex;flex-direction:column}
+.sb-dock[hidden]{display:none}
+.sb-dock .sb-bub{width:auto!important;max-width:none;margin:0;transition:none}
+.sb-dock .sb-bub-box{background:#2c2c2c;color:#e1e1e1;border-radius:10px;box-shadow:none;padding:9px 11px}
+.sb-dock .sb-bub-in{color:#e1e1e1!important;font-size:14px!important}
+.sb-dock .sb-bub-in::placeholder{color:#8c8c8c}
+.sb-dock .sb-rot{color:#8c8c8c}.sb-dock .sb-rot-c b{color:#e1e1e1}
+.sb-dock .sb-bub-to{background:#e1e1e1;color:#232323}
+.sb-dock .sb-sug{max-height:min(50vh,360px)}
+.sb-dock .sb-tf{max-height:none;overflow:auto;border-radius:10px;box-shadow:none}
+.sb-dock:has(.sb-tmode){overflow:auto}
+html .sb-side{bottom:max(12px,env(safe-area-inset-bottom));right:calc(max(12px,env(safe-area-inset-right)) + 74px);height:calc(100vh - 112px);height:calc(100dvh - 112px)}
+@media (max-width:640px){html .sb-side{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 55px);height:calc(100vh - 135px);height:calc(100dvh - 135px)}}
+html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(var(--sb-vvh,100dvh) - 16px)}
+.sb-ghost{position:fixed;z-index:950;pointer-events:none;margin:0}
 `;
 
   let user = null, items = [], askedAccess = false, langFn = null, searchFn = null, utils = [];
@@ -848,6 +872,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="button" data-tf="full">${esc(t.openFull)}</button><button type="submit" data-tf="create">${esc(t.create)}</button></div>`;
     bub.prepend(el);
     bub.classList.add('sb-tmode');
+    paintDock();
     tf = { el, msg, conv, project: null };
     setOpen(true, true);
     el.querySelector('.sb-tf-title').focus();
@@ -980,6 +1005,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     tf.el.remove();
     tf = null;
     bub.classList.remove('sb-tmode');
+    paintDock();
   }
   // Linking a bookmark (an act, a note, a message…) to a project: ANDi's box asks which project, the hub keeps the link
   // (/api/chat/refs), and the project's Bookmarks tab in projects shows it. The public codes site can't reach the hub,
@@ -1002,6 +1028,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="submit" data-tf="create">${esc(t.link)}</button></div>`;
     bub.prepend(el);
     bub.classList.add('sb-tmode');
+    paintDock();
     tf = { el, msg: null, conv: null, project: null };
     setOpen(true, true);
     el.addEventListener('click', (e) => {
@@ -1150,6 +1177,11 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       + `<span>${esc(m.author_name)} · ${esc(fmtTime(m.created_at))}${m.title && sn ? ' · ' + esc(sn.slice(0, 80)) : ''}</span>`
       + `<em>${esc(n ? t.replies(n) : t.noReplies)}</em></button>`;
   }
+  function rootCard(m) { // the thread itself, on top of its replies
+    const t = T[lang()];
+    return `<div class="sb-th sb-root"><b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : m.author_name)} · ${esc(fmtTime(m.created_at))}</span>`
+      + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
+  }
   function msgHtml(m, prev) {
     const mine = m.author_email === chat.me?.email;
     const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
@@ -1168,7 +1200,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     const fav = !!c.fav;
     const th = chat.thread;
     const newThread = c.threaded && !th;
-    const list = th ? `${msgHtml(th.root)}<p class="sb-rule">${esc(th.replies.length ? t.replies(th.replies.length) : t.noReplies)}</p>${th.replies.map((m, i) => msgHtml(m, th.replies[i - 1])).join('')}`
+    const list = th ? `${rootCard(th.root)}<p class="sb-rule">${esc(th.replies.length ? t.replies(th.replies.length) : t.noReplies)}</p>${th.replies.map((m, i) => msgHtml(m, th.replies[i - 1])).join('')}`
       : newThread ? (chat.msgs.length ? chat.msgs.map(threadRow).join('') : `<p class="sb-pnote">${esc(t.noThreads)}</p>`)
       : chat.msgs.length ? chat.msgs.map((m, i) => msgHtml(m, chat.msgs[i - 1])).join('') : `<p class="sb-pnote">${esc(t.noMsgs)}</p>`;
     const ph = th ? t.replyThread : t.reply.replace('…', '');
@@ -1186,6 +1218,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     const ta = panel.querySelector('textarea');
     ta.value = draft;
     paintPanelRot();
+    paintDock();
   }
   function paintPanelRot() {
     const r = panel?.querySelector('.sb-cmp .sb-rot');
@@ -1207,7 +1240,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       const c = await hubApi(`c/${id}`);
       chat.open = c; chat.msgs = c.messages || []; chat.pending = null; chat.view = 'chat'; chat.thread = null; chat.lastId = c.last_id || 0;
       renderConv();
-      panel.querySelector('textarea')?.focus();
+      if (!touch()) panel.querySelector('textarea')?.focus();
       markRead();
       schedule();
     } catch (e) { chat.failed = true; chat.open = null; renderList(); }
@@ -1222,7 +1255,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       const r = await hubApi(`c/${chat.open.id}/t/${rootId}`);
       chat.thread = { root: r.root, replies: r.replies };
       renderConv();
-      panel.querySelector('textarea')?.focus();
+      if (!touch()) panel.querySelector('textarea')?.focus();
     } catch (e) { toast(T[lang()].failed); }
   }
   // new messages: threads and replies alike; a reply counts on its thread, and shows when that thread is open
@@ -1282,7 +1315,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
   async function sendMsg(form) {
     const ta = form.querySelector('textarea');
     const body = ta.value.trim();
-    if (!chat.open) return;
+    if (!chat.open || chat.sending) return; // a second tap on Send while the first is still on its way
     if (body.startsWith('/') && panelCommand(body)) { ta.value = ''; paintPanelRot(); return; }
     if (!body && !chat.pending) return;
     const ttlIn = panel.querySelector('.sb-ttl');
@@ -1293,6 +1326,8 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     if (title) msg.title = title;
     if (chat.thread) msg.parent_id = chat.thread.root.id;
     ta.disabled = true;
+    chat.sending = true;
+    form.querySelector('[type="submit"]')?.setAttribute('disabled', '');
     try {
       const m = await hubApi(`c/${chat.open.id}/messages`, msg);
       takeMsgs([m]);
@@ -1302,8 +1337,9 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       panel.querySelector('textarea')?.focus();
     } catch (e) {
       ta.disabled = false;
+      form.querySelector('[type="submit"]')?.removeAttribute('disabled');
       ta.placeholder = T[lang()].failed;
-    }
+    } finally { chat.sending = false; }
   }
   async function toggleFav(id, email, fav) {
     try {
@@ -1434,6 +1470,70 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     const x = side.querySelector('[data-act="sclose"]');
     x.title = t.close; x.setAttribute('aria-label', t.close);
   }
+  // ANDi's box lives in the panel while it is open (its last row), and goes back beside ANDi when it closes. While a
+  // conversation is open in the chat tab its own text box is the one, so the dock hides (unless the task form is up).
+  let dock = null;
+  function paintDock() {
+    if (!side || !bub || !andi) return;
+    const inSide = !!sideCur;
+    if (inSide && bub.parentNode !== dock) dock.appendChild(bub);
+    if (!inSide && bub.parentNode !== andi) andi.prepend(bub);
+    dock.hidden = !inSide || (sideCur === 'chat' && !!chat.open && !bub.classList.contains('sb-tmode'));
+  }
+  // The change between ANDi's box and the panel: the box folds flat and into a dot, the panel opens out of the dot
+  // (flat first, then up); closing runs it backwards.
+  const calm = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const touch = () => !!window.matchMedia?.('(pointer: coarse)').matches;
+  function ghostOf(el) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const g = el.cloneNode(true);
+    g.classList.add('sb-ghost');
+    g.removeAttribute('id');
+    g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', right: 'auto', bottom: 'auto', transformOrigin: '50% 50%' });
+    document.body.appendChild(g);
+    return { g, r };
+  }
+  function foldAway(el) { // the box: flat, then a dot; gives the dot's centre
+    if (calm() || !el.animate) return null;
+    const gh = ghostOf(el);
+    if (!gh) return null;
+    const { g, r } = gh;
+    const a = g.animate([{ transform: 'scale(1,1)', opacity: 1, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'scale(1,.06)', easing: 'cubic-bezier(.4,0,.2,1)', opacity: 1, offset: .55 }, { transform: 'scale(.02,.06)', opacity: .9 }],
+      { duration: 240, fill: 'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, done: a.finished.catch(() => {}) };
+  }
+  function clipAt(el, x, y) { // clip-path steps from a dot at (x, y) to the whole box: dot, a flat line, then all of it
+    const r = el.getBoundingClientRect();
+    const dx = Math.min(Math.max(x - r.left, 6), r.width - 6), dy = Math.min(Math.max(y - r.top, 6), r.height - 6);
+    const dot = `inset(${dy - 3}px ${r.width - dx - 3}px ${r.height - dy - 3}px ${dx - 3}px round 50%)`;
+    const line = `inset(${dy - 2}px 0px ${r.height - dy - 2}px 0px round 2px)`;
+    const e = 'cubic-bezier(.4,0,.2,1)';
+    return [{ clipPath: dot, easing: e }, { clipPath: line, offset: .35, easing: e }, { clipPath: 'inset(0px 0px 0px 0px round 14px)' }];
+  }
+  function animateOpen(f) { // f: the folded box's dot, else the panel opens out of ANDi
+    if (calm() || !side.animate) return;
+    const r = andi?.querySelector('.sb-andi-btn')?.getBoundingClientRect();
+    const x = f ? f.x : r ? r.left + r.width / 2 : innerWidth - 40, y = f ? f.y : r ? r.top + r.height / 2 : innerHeight - 40;
+    side.animate(clipAt(side, x, y), { duration: 420, delay: f ? 200 : 0, fill: 'backwards' });
+  }
+  function animateClose() {
+    if (calm() || !side?.animate || side.hidden) return;
+    const gh = ghostOf(side);
+    if (!gh) return;
+    const x = gh.r.left + gh.r.width * .6, y = gh.r.bottom - 30; // towards where ANDi's box comes back
+    const steps = clipAt(side, x, y).reverse().map((k, i, all) => ({ clipPath: k.clipPath, offset: i === 1 ? .65 : i / (all.length - 1), easing: 'cubic-bezier(.4,0,.2,1)' }));
+    const a = gh.g.animate(steps, { duration: 320, fill: 'forwards' });
+    a.finished.then(() => gh.g.remove(), () => gh.g.remove());
+    return a.finished.catch(() => {});
+  }
+  function unfoldBox(after) { // the box back beside ANDi, opening out of a dot
+    if (!bub || calm() || !bub.animate) return;
+    const show = () => { if (!bub.getBoundingClientRect().width) return; bub.animate([{ transform: 'scale(.02,.06)', opacity: .9, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'scale(1,.06)', opacity: 1, offset: .45, easing: 'cubic-bezier(.4,0,.2,1)' }, { transform: 'scale(1,1)', opacity: 1 }], { duration: 280, fill: 'backwards' }); };
+    if (after) { bub.style.visibility = 'hidden'; after.then(() => { bub.style.visibility = ''; show(); }); } else show();
+  }
   function openSide(id) {
     const tab = findTab(id);
     if (!tab) return false;
@@ -1441,6 +1541,8 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     const el = tab.el ? utilEl(tab) : null;
     if (tab.el && !el) return false;
     if (!side) mountSide();
+    const opening = side.hidden;
+    const boxShown = opening && bub && bub.parentNode === andi && bub.getBoundingClientRect().width > 0 ? bub : null;
     if (!sideShown || sideShown.el !== el) putUtilBack();
     sideCur = id;
     sideBody.replaceChildren();
@@ -1454,18 +1556,22 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     } else {
       try { tab.render(sideBody); } catch (e) { /* the tab's own */ }
     }
+    const folded = boxShown ? foldAway(boxShown) : null;
     side.hidden = false;
     document.documentElement.classList.add('sb-side-on');
     remember(id);
     renderUtils();
     if (andi) schedule();
     lastTab = id;
+    paintDock();
+    if (opening) animateOpen(folded);
     if (andi && !andi.classList.contains('sb-on')) setOpen(true, true); // the box widens with the panel
     try { tab.onShow?.(); } catch (e) { /* the app's own */ }
     return true;
   }
   function closeSide(keep) {
     if (!side || !sideCur) return;
+    const folded = keep ? null : animateClose();
     putUtilBack();
     sideCur = null;
     side.hidden = true;
@@ -1474,7 +1580,9 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     if (!keep) remember('-');
     renderUtils();
     if (andi) schedule();
+    paintDock();
     if (andi && !keep && !input.value && !target) setOpen(false); // and narrows with it
+    if (folded) unfoldBox(folded);
   }
   // ANDi's button: the panel and the wide box open together, and close together.
   let lastTab = '';
@@ -1530,9 +1638,10 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     side = document.createElement('aside');
     side.className = 'sb-side';
     side.hidden = true;
-    side.innerHTML = `<div class="sb-sh"><div class="sb-stabs" role="tablist"></div><button type="button" class="sb-ib" data-act="sclose">${ICON.x}</button></div><div class="sb-sbody" role="tabpanel"></div>`;
+    side.innerHTML = `<div class="sb-sh"><div class="sb-stabs" role="tablist"></div><button type="button" class="sb-ib" data-act="sclose">${ICON.x}</button></div><div class="sb-sbody" role="tabpanel"></div><div class="sb-dock" hidden></div>`;
     sideTabsEl = side.querySelector('.sb-stabs');
     sideBody = side.querySelector('.sb-sbody');
+    dock = side.querySelector('.sb-dock');
     document.body.appendChild(side);
     side.querySelector('.sb-sh').addEventListener('click', (e) => {
       if (e.target.closest('[data-act="sclose"]')) return closeSide();
@@ -1716,7 +1825,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
     andi.querySelector('.sb-andi-btn').setAttribute('aria-expanded', String(on));
     if (on) {
       if (chat.open) renderConv(true); else { renderList(); loadConvs().then(renderList); }
-      if (!quiet && !chat.open && chat.view === 'chat') input.focus();
+      if (!quiet && !chat.open && chat.view === 'chat' && !touch()) input.focus(); // on a phone: no keyboard until a tap in the box
     } else { sug.hidden = true; andi.classList.remove('sb-sugon'); input.blur(); }
     schedule();
   }
@@ -1762,6 +1871,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
       e.preventDefault(); setOpen(true);
     });
     new MutationObserver(() => { paintTarget(); paintBtn(); renderUtils(); if (chatShown()) (chat.open ? renderConv(true) : renderList()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    paintDock(); // the panel may have opened before the box was here
     paintTarget(); paintBtn(); paintSearchClass();
     // Out of the way of the app's modals (projects' task drawer + scrim, any open <dialog>), so their buttons stay free.
     const MODAL = '.scrim, dialog[open]:not(.sb-dlg), [aria-modal="true"]:not([hidden])';
@@ -1787,7 +1897,7 @@ html.sb-kb .sb-dlg{inset:var(--sb-vvt,0px) 0 auto;height:var(--sb-vvh,100dvh);ma
         const r = document.documentElement;
         const kb = innerHeight - vv.height > 120;
         r.classList.toggle('sb-kb', kb);
-        if (kb) { r.style.setProperty('--sb-vvt', Math.max(0, vv.offsetTop) + 'px'); r.style.setProperty('--sb-vvh', vv.height + 'px'); }
+        if (kb) { r.style.setProperty('--sb-vvt', Math.max(0, vv.offsetTop) + 'px'); r.style.setProperty('--sb-vvh', vv.height + 'px'); r.style.setProperty('--sb-kbb', Math.max(0, innerHeight - vv.offsetTop - vv.height) + 'px'); }
       };
       const kbSoon = () => { if (!kbQ) kbQ = requestAnimationFrame(fitKb); };
       vv.addEventListener('resize', kbSoon);
