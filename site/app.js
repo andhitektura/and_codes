@@ -1272,6 +1272,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 $('#toggle-left').addEventListener('click', () => document.body.classList.toggle('show-left'));
+// on a phone the menu is a drawer: a blurred backdrop behind it, a tap there closes it (studio-line.js)
+window.studioLine?.drawer({ openClass: 'show-left', panel: $('#left') });
 $('#toggle-right').addEventListener('click', () => document.body.classList.toggle('show-right'));
 
 // ---------- start ----------

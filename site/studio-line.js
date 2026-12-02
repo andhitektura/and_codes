@@ -11,6 +11,7 @@
  *                                           the current item's id in it (null: the group itself)
  *   line.top                                an element in the top row, right of the house, for the app's own buttons
  *   line.refresh()                          after the line's box changed size outside a window resize
+ *   studioLine.drawer({ openClass, panel }) on a phone: a blurred backdrop behind the menu; a tap on it closes the menu
  *
  * A group: { id, label, accent, icon (svg markup) | num ('01'), href?, title?, items: [item] }
  *   With href its name is a link (the app routes and calls set); without, a click opens it here, a second closes it.
@@ -407,5 +408,32 @@
     return api;
   }
 
-  window.studioLine = { mount };
+  /* The menu as a drawer on a phone: the app shows it by putting a class on <body> (openClass). Behind it the page is
+   * dimmed and blurred; a tap there, Escape, or following a link closes it.
+   *   studioLine.drawer({ openClass: 'show-left', panel: el })                                                   */
+  function drawer({ openClass, panel }) {
+    if (!document.getElementById('studio-line-scrim-css')) {
+      const st = document.createElement('style');
+      st.id = 'studio-line-scrim-css';
+      st.textContent = `.sl-scrim { position: fixed; inset: 0; z-index: 29; background: rgb(20 20 20 / .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; cursor: pointer; }
+.sl-scrim.is-on { opacity: 1; visibility: visible; transition: opacity .3s; }`;
+      document.head.appendChild(st);
+    }
+    const scrim = document.createElement('div');
+    scrim.className = 'sl-scrim';
+    scrim.setAttribute('aria-hidden', 'true');
+    panel.before(scrim);
+    const body = document.body;
+    const close = () => body.classList.remove(openClass);
+    const sync = () => scrim.classList.toggle('is-on', body.classList.contains(openClass) && getComputedStyle(panel).position === 'fixed');
+    new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['class'] });
+    scrim.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && body.classList.contains(openClass)) close(); });
+    addEventListener('resize', sync);
+    sync();
+    return { close };
+  }
+
+  window.studioLine = { mount, drawer };
 })();
