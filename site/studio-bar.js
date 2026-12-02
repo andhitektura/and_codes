@@ -181,6 +181,9 @@
   };
 
   const css = `
+/* iOS sends a tap on plain page content to the page only when it looks clickable: with this, a tap outside a menu reaches
+   the document's click handlers, so the menus (and the app's own) close. Touch screens only; no cursor shows there. */
+@media (hover:none){html,body{cursor:pointer}}
 .sb-brand{display:inline-flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:#e1e1e1;line-height:1}
 .sb-brand svg{height:22px;width:auto;display:block}
 .sb-brand svg path{fill:#e1e1e1!important}

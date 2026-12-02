@@ -831,6 +831,11 @@ a.st-bad, .row.st-bad a { color: var(--dim) !important; }
     transform: translateX(-105%); transition: transform 0.3s var(--ease);
   }
   body.show-left .rail { transform: none; }
+  /* the drawer: a shorter card under the top bar, the page blurred behind it (studio-line.js, drawer) */
+  .rail {
+    top: calc(var(--top-h) + 2mm); bottom: auto; height: min(78vh, calc(100dvh - var(--top-h) - 6mm)); width: min(80mm, 84vw);
+    border: 2px solid var(--line); border-left: 0; border-radius: 0 14px 14px 0; box-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
+  }
   .note, .home { padding: 4mm 4mm 30mm; }
   .note-head h1 { font-size: 8.5mm; }
   span.acts { opacity: 1; }
