@@ -1585,10 +1585,11 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   const remember = (id) => { try { localStorage.setItem(SIDE_KEY, id || ''); } catch (e) { /* private window */ } };
   // (on a phone the panel covers the screen, so a page there always starts with it closed)
   // Nothing remembered yet: the Chat tab, so the chat is open on a first visit. Closing remembers '-' (closed).
-  // The person's choice in the hub's Settings (kept here from the last time it was read): 'hub' = open on the hub and
-  // shut on the other sites (the default, Toshe 1 Dec), 'shut' = always shut, 'open' = as left on every site.
+  // The person's choice in the hub's Settings (kept here from the last time it was read): 'open' = the default (Toshe,
+  // 3 Dec): on a computer the panel starts open on every site, on the tab left open last (Chat the first time);
+  // 'hub' = open on the hub only; 'shut' = always shut. (On a phone a page always starts shut.)
   const PANEL_PREF = 'sb-panel-pref';
-  const panelPref = () => { try { return localStorage.getItem(PANEL_PREF) || 'hub'; } catch (e) { return 'hub'; } };
+  const panelPref = () => { try { return localStorage.getItem(PANEL_PREF) || 'open'; } catch (e) { return 'open'; } };
   function syncPanelPref() { // for the next page: read from the hub in the background
     if (!user) return;
     hubApi('prefs').then((p) => { try { if (p?.panel) localStorage.setItem(PANEL_PREF, p.panel); } catch (e) { /* private window */ } }).catch(() => {});
