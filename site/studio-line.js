@@ -13,7 +13,8 @@
  *   line.refresh()                          after the line's box changed size outside a window resize
  *   studioLine.drawer({ openClass, panel }) on a phone: a blurred backdrop behind the menu; a tap on it closes the menu
  *
- * A group: { id, label, accent, icon (svg markup) | num ('01'), href?, title?, items: [item] }
+ * A group: { id, label, accent, icon (svg markup) | num ('01'), href?, title?, foot?, items: [item] }
+ *   foot: true stands the group at the line's foot on the start view (the others at its head), not spread evenly.
  *   With href its name is a link (the app routes and calls set); without, a click opens it here, a second closes it.
  * An item: { id, label, href, tag?, title?, cls?, target?, after? (markup after the name, e.g. a count) } or a heading between items: { head: 'Laws' }
  *
@@ -152,7 +153,7 @@
         const head = g.href
           ? `<a class="sl-gh" href="${esc(g.href)}" title="${esc(g.title || g.label)}"${g.target ? ` target="${esc(g.target)}" rel="noopener"` : ''}>${inner}</a>`
           : `<button class="sl-gh" type="button" title="${esc(g.title || g.label)}" aria-expanded="false">${inner}</button>`;
-        return `<li class="sl-grp" data-sl-group="${esc(g.id)}" style="--accent:${esc(g.accent || 'var(--ink)')}; --g:${gi}">${head}${g.items?.length ? `<ul class="sl-sub">${g.items.map(itemHtml).join('')}</ul>` : ''}</li>`;
+        return `<li class="sl-grp${g.foot ? ' is-foot' : ''}" data-sl-group="${esc(g.id)}" style="--accent:${esc(g.accent || 'var(--ink)')}; --g:${gi}">${head}${g.items?.length ? `<ul class="sl-sub">${g.items.map(itemHtml).join('')}</ul>` : ''}</li>`;
       }).join('');
       els = [...box.children];
       poses.clear();
@@ -191,8 +192,16 @@
       const need = n * H + (n - 1) * H * 0.5;
       const f = Math.min(1, h / need);
       const step = H * f * 1.5;
-      const start = Math.max(0, (h - (n * H * f + (n - 1) * H * f * 0.5)) / 2);
-      return new Map(els.map((g, i) => [g, { y: start + i * step, ls: f, is: Math.max(0.6, f), o: 0 }]));
+      const pose = (y) => ({ y, ls: f, is: Math.max(0.6, f), o: 0 });
+      const foot = els.filter((g) => g.classList.contains('is-foot'));
+      if (!foot.length) {
+        const start = Math.max(0, (h - (n * H * f + (n - 1) * H * f * 0.5)) / 2);
+        return new Map(els.map((g, i) => [g, pose(start + i * step)]));
+      }
+      // groups marked foot stand at the line's foot, the rest at its head, with the open space between them
+      const head = els.filter((g) => !g.classList.contains('is-foot'));
+      const last = Math.max(0, h - H * f - 3 * MM);
+      return new Map([...head.map((g, i) => [g, pose(i * step)]), ...foot.map((g, i) => [g, pose(Math.max(head.length * step, last - (foot.length - 1 - i) * step))])]);
     }
     function innerPoses(h, open) {
       const H = unit;
