@@ -11,7 +11,7 @@
  *   <span data-studio-profile></span>   the profile button and its menu (the app's admin items, sign out)
  *   <script src="studio-bar.js" data-app="projects" data-home="#/" data-staff="1" defer></script>
  *
- * data-app    hub | projects | atlas | codes: names the app in the brand and marks its shortcut
+ * data-app    hub | projects | atlas | codes | vault: names the app in the brand and marks its shortcut
  * data-home   where the brand links (default: the site root)
  * data-staff  "1" shows the staff-only apps; an app that learns this later calls studioBar.setStaff(true|false)
  *
@@ -86,6 +86,8 @@
       en: ['atlas', 'The studio’s encyclopedia'], mk: ['atlas', 'Енциклопедија на студиото'] },
     { id: 'codes', href: 'https://andhitektura.github.io/and_codes/', mark: '§', accent: '#e14b4b', staff: false,
       en: ['codes', 'Building regulations, consolidated'], mk: ['codes', 'Градежни прописи, консолидирани'] },
+    { id: 'vault', href: 'https://vault.andhitektura.com/', mark: 'vt', accent: '#a08cdc', staff: true,
+      en: ['vault', 'Studio notes, linked'], mk: ['vault', 'Белешки на студиото, поврзани'] },
   ];
   const T = {
     en: { lang: 'Македонски', bubble: 'Search, or @ to write to someone', bubbleNoSearch: 'Type @ to write to someone',
