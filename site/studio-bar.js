@@ -91,7 +91,7 @@
       noMatch: 'No one by that name', failed: 'Could not send. Try again in the hub.', andi: 'ANDi', channel: 'channel', person: 'person', nothingYet: 'Write the message after the name, then Enter.',
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
       signOut: 'Sign out', signIn: 'Sign in', all: 'All tools', settings: 'Settings',
-      notebook: 'Your notebook: notes, links, files', chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
+      notebook: 'Ask me about the studio, or keep notes (# = just a note)', andiDraft: 'Check the task and press Create', chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
       star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat', close: 'Close',
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
@@ -124,7 +124,7 @@
       noMatch: 'Нема никој со тоа име', failed: 'Не се испрати. Обиди се во хабот.', andi: 'АНДи', channel: 'канал', person: 'личност', nothingYet: 'Напиши ја пораката по името, па Enter.',
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
       signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки', settings: 'Поставки',
-      notebook: 'Твојот бележник: белешки, линкови, датотеки', chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
+      notebook: 'Прашај ме за студиото, или чувај белешки (# = само белешка)', andiDraft: 'Провери ја задачата и притисни Креирај', chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
       star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот', close: 'Затвори',
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
@@ -302,6 +302,8 @@
 .sb-mb{background:#2c2c2c;border-radius:12px 12px 12px 3px;padding:7px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .sb-mine .sb-mb{background:#e1e1e1;color:#232323;border-radius:12px 12px 3px 12px}
 .sb-mb a{color:inherit;text-decoration:underline}
+.sb-mb.sb-busy{color:#afafaf;font-style:italic}.sb-mb.sb-busy::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:sb-dots 1.2s steps(4,end) infinite}
+@keyframes sb-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 .sb-mb.sb-del{font-style:italic;color:#8c8c8c;background:none;border:1px dashed #555}
 .sb-th{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 11px 8px 12px;border:1.5px solid #383838;border-left:4px solid #f0c84b;border-radius:10px;background:#262626;cursor:pointer}
 .sb-th:hover,.sb-th:focus-visible{border-color:#555;border-left-color:#f0c84b;background:#2c2c2c}
@@ -864,7 +866,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     if (!it || !it.url) return '';
     const t = T[lang()];
     const img = it.kind === 'file' && /^image\//.test(it.meta?.type || '') ? `<img src="${esc(it.url)}" alt="" loading="lazy">` : '';
-    return `<a class="sb-item" href="${esc(it.url)}" target="_blank" rel="noopener" style="--sb-accent:${KIND_ACCENT[it.kind] || '#afafaf'}">`
+    const draft = it.app === 'andi' && it.meta?.draft ? ` data-draft="${esc(JSON.stringify(it.meta.draft))}" title="${esc(t.andiDraft)}"` : '';
+    return `<a class="sb-item" href="${esc(it.url)}" target="_blank" rel="noopener"${draft} style="--sb-accent:${KIND_ACCENT[it.kind] || '#afafaf'}">`
       + `<span class="sb-item-k">${esc(t.kinds[it.kind] || it.kind)}</span><b>${esc(it.title)}</b><span>${esc(it.subtitle || '')}</span>${img}</a>`;
   }
   const messageItem = (m, conv) => ({
@@ -916,24 +919,25 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     el.noValidate = true;
     el.setAttribute('aria-label', t.title);
     const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(l)}</option>`;
+    const pre = msg.prefill || null; // a task ANDi drafted: { title, notes, project_id, assignee_ids, people_ids, due_date, priority }
     el.innerHTML = `<div class="sb-tf-h">${esc(t.title)}</div>`
-      + `<label class="sb-tf-w">${esc(t.name)}<input class="sb-tf-title" name="title" maxlength="300" value="${esc(taskTitleOf(msg))}"></label>`
+      + `<label class="sb-tf-w">${esc(t.name)}<input class="sb-tf-title" name="title" maxlength="300" value="${esc(msg.prefill ? msg.prefill.title || '' : taskTitleOf(msg))}"></label>`
       + `<label class="sb-tf-w">${esc(t.project)}<select name="project"><option value="">${esc(t.loading)}</option></select></label>`
       + `<div class="sb-tf-ppl" hidden><span>${esc(t.alsoFor)}</span><div></div></div>`
       + `<div class="sb-tf-ppl sb-tf-who"><span>${esc(t.assignee)}</span><div></div></div>`
       + `<label>${esc(t.phase)}<select name="phase_id" disabled></select></label>`
       + `<label>${esc(t.status)}<select name="status">${Object.entries(t.statuses).map(([k, l]) => opt(k, l, k === 'todo')).join('')}</select></label>`
-      + `<label>${esc(t.priority)}<select name="priority">${t.priorities.map((l, i) => opt(i, l, i === 1)).join('')}</select></label>`
+      + `<label>${esc(t.priority)}<select name="priority">${t.priorities.map((l, i) => opt(i, l, i === (pre?.priority ?? 1))).join('')}</select></label>`
       + `<label>${esc(t.start)}<input type="date" name="start_date"></label>`
-      + `<label>${esc(t.due)}<input type="date" name="due_date"></label>`
-      + `<label class="sb-tf-w">${esc(t.notes)}<textarea name="notes" rows="3" maxlength="8000">${esc(taskNotesOf(msg, conv))}</textarea></label>`
+      + `<label>${esc(t.due)}<input type="date" name="due_date" value="${esc(pre?.due_date || '')}"></label>`
+      + `<label class="sb-tf-w">${esc(t.notes)}<textarea name="notes" rows="3" maxlength="8000">${esc(pre ? pre.notes || '' : taskNotesOf(msg, conv))}</textarea></label>`
       + `<p class="sb-tf-msg" role="alert"></p>`
       + `<div class="sb-tf-b"><button type="button" data-tf="cancel">${esc(t.cancel)}</button><button type="button" data-tf="full">${esc(t.openFull)}</button><button type="submit" data-tf="create">${esc(t.create)}</button></div>`;
     toPanel();
     bub.prepend(el);
     bub.classList.add('sb-tmode');
     paintDock();
-    tf = { el, msg, conv, project: null };
+    tf = { el, msg, conv, project: null, pre };
     setOpen(true, true);
     el.querySelector('.sb-tf-title').focus();
     el.addEventListener('click', (e) => {
@@ -959,7 +963,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       const list = projects.filter((p) => p.status !== 'archived' && p.my_role !== 'viewer' && p.my_role !== 'collaborator');
       const sel = el.querySelector('[name="project"]');
       const here = (/#\/p\/(\d+)/.exec(PROJ === '' ? location.hash : '') || [])[1];
-      sel.innerHTML = opt('', t.personal) + list.map((p) => opt(p.id, [p.code, p.name].filter(Boolean).join(' · '), String(p.id) === here)).join('');
+      const want = pre ? String(pre.project_id || '') : here;
+      sel.innerHTML = opt('', t.personal) + list.map((p) => opt(p.id, [p.code, p.name].filter(Boolean).join(' · '), String(p.id) === want)).join('');
       loadTaskProject(Number(sel.value) || 0);
     } catch (e) {
       if (tf?.el !== el) return;
@@ -993,7 +998,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       const meId = projMe?.id;
       const canAssign = p.my_role === 'admin' || p.my_role === 'lead' || !!projMe?.is_admin;
       const people = (p.members || []).filter((x) => x.role !== 'viewer' && (canAssign || x.id === meId));
-      paintWho(people, [meId]);
+      paintWho(people, tf.pre?.project_id === id && tf.pre.assignee_ids?.length ? tf.pre.assignee_ids : [meId]);
       ph.innerHTML = `<option value="">${esc(t.noPhase)}</option>` + (p.phases || []).map((x) => `<option value="${x.id}">${esc((lang() === 'mk' ? x.name_mk : x.name_en) || x.name_mk || x.name_en || '')}</option>`).join('');
       ph.disabled = false;
       taskMsg('');
@@ -1008,10 +1013,11 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       if (!taskPeople) taskPeople = (await projApi('people/directory')).people || [];
       if (!tf || tf.el !== el || el.querySelector('[name="project"]').value) return;
       const others = taskPeople.filter((x) => x.id !== projMe?.id);
-      ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"> ${esc(pn(x) || '?')}</label>`).join('');
+      const also = !tf.pre?.project_id ? tf.pre?.people_ids || [] : [];
+      ppl.querySelector('div').innerHTML = others.map((x) => `<label><input type="checkbox" name="person" value="${x.id}"${also.includes(x.id) ? ' checked' : ''}> ${esc(pn(x) || '?')}</label>`).join('');
       ppl.hidden = !others.length;
       el.querySelector('[name="phase_id"]').innerHTML = `<option value="">—</option>`;
-      personalWho([projMe?.id]);
+      personalWho(!tf.pre?.project_id && tf.pre?.assignee_ids?.length ? tf.pre.assignee_ids : [projMe?.id]);
       taskMsg('');
     } catch (e) { taskMsg(t.errors[e.code] || t.noReach); }
   }
@@ -1250,7 +1256,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     const b = (act, icon, text) => `<button type="button" class="sb-ib" data-mact="${act}" data-m="${m.id}" title="${esc(text)}" aria-label="${esc(text)}">${icon}</button>`;
     return `<span class="sb-macts">${b('mark', ICON.mark, t.bookmark)}${b('task', ICON.task, t.makeTask)}${m.author_email === chat.me?.email ? b('edit', ICON.edit, t.edit) : ''}</span>`;
   }
-  const edMark = (m) => (m.edited_at && !m.deleted ? `<button type="button" class="sb-ed" data-edits="${m.id}" title="${esc(T[lang()].history)}">(${esc(T[lang()].edited)})</button>` : '');
+  const edMark = (m) => (m.edited_at && !m.deleted && m.author_email !== 'andi' ? `<button type="button" class="sb-ed" data-edits="${m.id}" title="${esc(T[lang()].history)}">(${esc(T[lang()].edited)})</button>` : '');
   function rootCard(m) { // the thread itself, on top of its replies
     const t = T[lang()];
     return `<div class="sb-th sb-root${m.announce ? ' sb-ann' : ''}">${msgActs(m)}${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
@@ -1262,7 +1268,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     const t = T[lang()];
     const acts = msgActs(m);
     return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
-      <div class="sb-mb${m.deleted ? ' sb-del' : ''}">${m.deleted ? esc(t.deleted) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item) + edMark(m)}</div>${actsLine(m)}</div>`;
+      <div class="sb-mb${m.deleted ? ' sb-del' : ''}${m.pending ? ' sb-busy' : ''}">${m.deleted ? esc(t.deleted) : m.pending ? esc(String(m.body || '').replace(/…$/, '')) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item) + edMark(m)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
     const c = chat.open;
@@ -1355,6 +1361,8 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   }
   // new messages: threads and replies alike; a reply counts on its thread, and shows when that thread is open
   function takeMsgs(fresh) {
+    // ANDi's own "…" has arrived: the stand-in shown right after sending goes
+    if (fresh.some((m) => m.author_email === 'andi') || chat.msgs.some((m) => m.id === 0 && Date.now() - new Date(m.created_at) > 20000)) chat.msgs = chat.msgs.filter((m) => m.id !== 0);
     for (const m of fresh) {
       if (m.id <= (chat.lastId || 0)) { if (m.edited_at) mergeEdit(m); continue; } // an edit of one already here
       chat.lastId = Math.max(chat.lastId || 0, m.id);
@@ -1373,6 +1381,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       try {
         const fresh = await hubApi(`c/${chat.open.id}/messages?after=${chat.lastId || 0}&since=${encodeURIComponent(chat.editSince || '1970-01-01T00:00:00.000Z')}`);
         if (fresh.length && chat.open) {
+          const wasBusy = andiBusy();
           const box = panel.querySelector('.sb-msgs');
           const atEnd = box && box.scrollHeight - box.scrollTop - box.clientHeight < 40;
           takeMsgs(fresh);
@@ -1380,13 +1389,16 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
           const b2 = panel.querySelector('.sb-msgs');
           if (b2 && !atEnd) b2.scrollTop = b2.scrollHeight - (box.scrollHeight - box.scrollTop);
           markRead();
+          if (wasBusy !== andiBusy()) schedule();
         }
       } catch (e) { /* keep trying */ }
     } else { await loadConvs(); renderList(); }
   }
+  // ANDi is still writing an answer in the open conversation (pending): check back often until it's there
+  const andiBusy = () => !!chat.open && chat.msgs.some((m) => m.pending);
   function schedule() {
     clearInterval(chat.timer);
-    if (andi && chatShown()) chat.timer = setInterval(poll, chat.open ? 4000 : 20000);
+    if (andi && chatShown()) chat.timer = setInterval(poll, chat.open ? (andiBusy() ? 1200 : 4000) : 20000);
   }
   // Commands in the panel: /bookmark and /task act on the open thread (or keep the conversation); the others, and
   // /search, open the expanded chat, which has them all.
@@ -1438,7 +1450,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   }
   function mergeEdit(m) { // the same message wherever it shows (the channel's list, the open thread)
     for (const x of [...chat.msgs, ...(chat.thread ? [chat.thread.root, ...chat.thread.replies] : [])]) {
-      if (x.id === m.id) Object.assign(x, { body: m.body, title: m.title, edited_at: m.edited_at, mentions: m.mentions });
+      if (x.id === m.id) Object.assign(x, { body: m.body, title: m.title, edited_at: m.edited_at, mentions: m.mentions, item: m.item, pending: m.pending });
     }
     if (m.edited_at && m.edited_at > (chat.editSince || '')) chat.editSince = m.edited_at;
   }
@@ -1477,6 +1489,10 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     try {
       const m = await hubApi(`c/${chat.open.id}/messages`, msg);
       takeMsgs([m]);
+      if (chat.open.kind === 'dm' && (chat.open.members || []).some((x) => x.bot) && body && !body.startsWith('#')) {
+        chat.msgs.push({ id: 0, conv_id: chat.open.id, author_email: 'andi', author_name: 'ANDi', body: '…', pending: 1, created_at: new Date().toISOString(), acts: [] });
+        schedule();
+      }
       ta.value = ''; chat.pending = null;
       if (ttlIn) ttlIn.value = '';
       renderConv();
@@ -1925,6 +1941,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       }
       const eh = e.target.closest('[data-edits]');
       if (eh) return showHist(Number(eh.dataset.edits));
+      const dr = e.target.closest('[data-draft]');
+      if (dr) {
+        e.preventDefault();
+        let d = null;
+        try { d = JSON.parse(dr.dataset.draft); } catch (err) { return; }
+        return openTaskBox({ id: 0, conv_id: 0, body: d.title || '', prefill: d }, null);
+      }
       const thr = e.target.closest('[data-thread]');
       if (thr) return openThread(Number(thr.dataset.thread));
       const prow = e.target.closest('[data-pi]');
