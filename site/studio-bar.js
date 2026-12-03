@@ -27,8 +27,10 @@
  *   studioBar.onSearch(fn)     search for ANDi's bubble: fn(text) returns (a promise of) [{ title, sub, href }], shown
  *                              above the bubble as you type; Enter opens the first. Without it the bubble only writes
  *                              to people. (An fn that returns nothing is called once, on Enter.)
- *   studioBar.formatMessage(text), studioBar.itemCard(item)   the chat's message formatting and attachment cards,
- *                              for the hub's chat pages
+ *   studioBar.formatMessage(text), studioBar.itemCard(item, msg)   the chat's message formatting and attachment
+ *                              cards, for the hub's chat pages (with msg: ANDi's card of task changes gets its Apply)
+ *   studioBar.applyChanges(msgId, item)   applies such a card (projects API, as the signed-in person); resolves to the
+ *                              message as it is now
  *   studioBar.setUtilities([{ id, label, accent, icon, el, onShow }])   the app's own tools (Links, Tree…),
  *                              shown as icons in the top bar, left of the profile, after Bookmarks (built in). A click
  *                              opens the tool in the side panel at the right of the window; a click on the open one
@@ -91,7 +93,7 @@
       noMatch: 'No one by that name', failed: 'Could not send. Try again in the hub.', andi: 'ANDi', channel: 'channel', person: 'person', nothingYet: 'Write the message after the name, then Enter.',
       apps: 'Studio apps', site: 'studio ANDhitektura website', here: 'you are here', profile: 'Profile',
       signOut: 'Sign out', signIn: 'Sign in', all: 'All tools', settings: 'Settings',
-      notebook: 'Ask me about the studio, or keep notes (# = just a note)', andiDraft: 'Check the task and press Create', chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
+      notebook: 'Ask me about the studio, or keep notes (# = just a note)', andiDraft: 'Check the task and press Create', andiStuck: 'ANDi could not finish this answer. Ask again.', apply: 'Apply', applying: 'Applying…', applied: (n) => `✓ Applied (${n})`, notApplied: (n) => `${n} could not be applied`, newTask: 'new', chgF: { due_date: 'due', start_date: 'start', status: 'status', priority: 'priority', title: 'title', assignee_ids: 'who' }, chat: 'Chat', favs: 'Favourites', direct: 'Direct', channels: 'Channels and projects', allChannels: 'All channels',
       star: 'Add to favourites', unstar: 'Remove from favourites', popout: 'Expand', back: 'Back', closeTool: 'Back to the chat', close: 'Close',
       reply: 'Write a message…', send: 'Send', noMsgs: 'No messages yet. Say hello.', you: 'you', deleted: 'deleted',
       empty: 'Open a channel in the hub to join it.', unread: (n) => `${n} unread`,
@@ -124,7 +126,7 @@
       noMatch: 'Нема никој со тоа име', failed: 'Не се испрати. Обиди се во хабот.', andi: 'АНДи', channel: 'канал', person: 'личност', nothingYet: 'Напиши ја пораката по името, па Enter.',
       apps: 'Апликации на студиото', site: 'Веб-страница на студио ANDhitektura', here: 'тука сте', profile: 'Профил',
       signOut: 'Одјава', signIn: 'Најава', all: 'Сите алатки', settings: 'Поставки',
-      notebook: 'Прашај ме за студиото, или чувај белешки (# = само белешка)', andiDraft: 'Провери ја задачата и притисни Креирај', chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
+      notebook: 'Прашај ме за студиото, или чувај белешки (# = само белешка)', andiDraft: 'Провери ја задачата и притисни Креирај', andiStuck: 'ANDi не успеа да го заврши одговорот. Прашај пак.', apply: 'Примени', applying: 'Се применува…', applied: (n) => `✓ Применето (${n})`, notApplied: (n) => `${n} не се применија`, newTask: 'нова', chgF: { due_date: 'рок', start_date: 'почеток', status: 'статус', priority: 'приоритет', title: 'наслов', assignee_ids: 'кој' }, chat: 'Разговор', favs: 'Омилени', direct: 'Директни', channels: 'Канали и проекти', allChannels: 'Сите канали',
       star: 'Додај во омилени', unstar: 'Отстрани од омилени', popout: 'Прошири', back: 'Назад', closeTool: 'Назад кон разговорот', close: 'Затвори',
       reply: 'Напиши порака…', send: 'Испрати', noMsgs: 'Уште нема пораки. Поздрави.', you: 'ти', deleted: 'избришана',
       empty: 'Отвори канал во хабот за да се приклучиш.', unread: (n) => `${n} непрочитани`,
@@ -364,6 +366,11 @@
 .sb-item-k{grid-row:span 2;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#232323;background:var(--sb-accent,#e1e1e1);border-radius:5px;padding:2px 5px;align-self:start;margin-top:2px}
 .sb-item b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-item span:last-child{font-size:12px;color:#8c8c8c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-chg{margin-top:6px;padding:8px 10px;border:1.5px solid #f0c84b;border-radius:10px;background:#232323;color:#e1e1e1;white-space:normal}
+.sb-chg-h{display:flex;gap:8px;align-items:center;margin-bottom:4px}.sb-chg-h .sb-item-k{grid-row:auto;margin:0}
+.sb-chg ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:13px}.sb-chg li small{color:#8c8c8c}.sb-chg li span{display:block;color:#afafaf;font-size:12px}
+.sb-chg-b{all:unset;box-sizing:border-box;margin-top:8px;padding:5px 14px;border-radius:999px;background:#f0c84b;color:#232323;font-weight:700;font-size:13px;cursor:pointer}.sb-chg-b[disabled]{opacity:.6;cursor:default}
+.sb-chg-ok{margin:8px 0 0;color:#46a064;font-weight:700;font-size:13px}.sb-chg-err{margin:4px 0 0;color:#f08a8a;font-size:12px}
 .sb-item img{grid-column:1/-1;max-width:100%;max-height:180px;border-radius:6px;margin-top:6px}
 .sb-pend{display:flex;align-items:center;gap:6px;margin:0 8px;padding:6px 8px 0;font-size:12px;color:#afafaf}
 .sb-pend .sb-item{flex:1;margin:0}
@@ -862,13 +869,46 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     return out.join('');
   }
   const KIND_ACCENT = { task: '#f0c84b', project: '#64aaaa', file: '#e1e1e1', note: '#46a064', message: '#a77ed6', announcement: '#e14b4b', topic: '#64aaaa', link: '#afafaf', 'model-element': '#64aaaa' };
-  function itemCard(it) {
+  function itemCard(it, m) {
     if (!it || !it.url) return '';
     const t = T[lang()];
+    if (it.app === 'andi' && it.meta?.changes) return changesCard(it, m);
     const img = it.kind === 'file' && /^image\//.test(it.meta?.type || '') ? `<img src="${esc(it.url)}" alt="" loading="lazy">` : '';
     const draft = it.app === 'andi' && it.meta?.draft ? ` data-draft="${esc(JSON.stringify(it.meta.draft))}" title="${esc(t.andiDraft)}"` : '';
     return `<a class="sb-item" href="${esc(it.url)}" target="_blank" rel="noopener"${draft} style="--sb-accent:${KIND_ACCENT[it.kind] || '#afafaf'}">`
       + `<span class="sb-item-k">${esc(t.kinds[it.kind] || it.kind)}</span><b>${esc(it.title)}</b><span>${esc(it.subtitle || '')}</span>${img}</a>`;
+  }
+  // ANDi's card of task changes (and new tasks): a list, and Apply; once applied, what came of it.
+  function changesCard(it, m) {
+    const t = T[lang()], ch = it.meta.changes, done = it.meta.applied;
+    const val = (k, v) => (v == null || v === '' ? '—' : k === 'status' ? t.tf.statuses[v] || v : k === 'priority' ? t.tf.priorities[v] ?? v : k === 'assignee_ids' ? (Array.isArray(v) ? v.length : v) : /_date$/.test(k) ? fmtDay(v) : v);
+    const rows = (ch.updates || []).map((u) => `<li><b>${esc(u.t)}</b> <small>${esc(u.p || t.tf.personal)}</small>${Object.entries(u.s || {}).map(([k, v]) => `<span>${esc(t.chgF[k] || k)}: ${esc(k === 'assignee_ids' ? u.b?.who || '—' : val(k, u.b?.[k]))} → ${esc(k === 'assignee_ids' ? String(v.length) : val(k, v))}</span>`).join('')}</li>`)
+      .concat((ch.creates || []).map((d) => `<li>+ <b>${esc(d.title)}</b> <small>${esc(t.newTask)} · ${esc(d.label || '')}</small>${d.due_date ? `<span>${esc(t.chgF.due_date)}: ${esc(fmtDay(d.due_date))}</span>` : ''}</li>`));
+    const foot = done ? `<p class="sb-chg-ok">${esc(t.applied(done.ok))}</p>${done.failed?.length ? `<p class="sb-chg-err">${esc(t.notApplied(done.failed.length))}: ${esc(done.failed.map((f) => f.error || '?').join(', '))}</p>` : ''}`
+      : m?.id ? `<button type="button" class="sb-chg-b" data-apply="${m.id}">${esc(t.apply)}</button>` : '';
+    return `<div class="sb-chg"><div class="sb-chg-h"><span class="sb-item-k" style="--sb-accent:#f0c84b">ANDi</span><b>${esc(it.title)}</b></div><ul>${rows.join('')}</ul>${foot}</div>`;
+  }
+  const fmtDay = (d) => { try { return new Date(d + 'T12:00:00').toLocaleDateString(lang() === 'mk' ? 'mk-MK' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+  // Apply ANDi's card: the changes with the projects API (tasks/batch) and the new tasks one by one, all as the
+  // signed-in person; then the hub keeps what came of it on the card. Returns the message as it is now.
+  async function applyChanges(msgId, item) {
+    const ch = item?.meta?.changes;
+    if (!ch) throw new Error('nothing');
+    const results = [];
+    if (ch.updates?.length) {
+      try { results.push(...((await projApi('tasks/batch', { changes: ch.updates.map((u) => ({ id: u.id, ...u.s })) })).results || [])); }
+      catch (e) { ch.updates.forEach((u) => results.push({ id: u.id, ok: false, error: e.code || e.message })); }
+    }
+    for (const d of ch.creates || []) {
+      const body = { title: d.title, notes: d.notes || '', status: 'todo', priority: d.priority ?? 1, assignee_ids: d.assignee_ids || [], due_date: d.due_date || null };
+      try {
+        if (d.project_id) await projApi(`projects/${d.project_id}/tasks`, body);
+        else await projApi('tasks', { ...body, people: d.people_ids || [] });
+        results.push({ id: 0, ok: true });
+      } catch (e) { results.push({ id: 0, ok: false, error: e.code || e.message }); }
+    }
+    if (!PROJ) window.dispatchEvent(new CustomEvent('studio:task', { detail: { project: 0 } }));
+    return hubApi(`m/${msgId}/applied`, { results });
   }
   const messageItem = (m, conv) => ({
     kind: 'message', app: 'hub', ref: String(m.id),
@@ -1260,15 +1300,17 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   function rootCard(m) { // the thread itself, on top of its replies
     const t = T[lang()];
     return `<div class="sb-th sb-root${m.announce ? ' sb-ann' : ''}">${msgActs(m)}${m.announce ? `<span class="sb-ann-tag">📣 ${esc(t.annTag)}</span>` : ''}<b>${esc(m.title || '…')}</b><span>${esc(m.author_email === chat.me?.email ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}${edMark(m)}</span>`
-      + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item)}</div>${actsLine(m)}</div>`;
+      + `<div class="sb-thb">${m.deleted ? esc(t.deleted) : formatMessage(m.body, m.mentions) + itemCard(m.item, m)}</div>${actsLine(m)}</div>`;
   }
+  // ANDi's answer still "thinking" after 90 s will not come (the server gave up): show it as such, stop waiting
+  const busyNow = (m) => !!m.pending && Date.now() - new Date(m.edited_at || m.created_at) < 90000;
   function msgHtml(m, prev) {
     const mine = m.author_email === chat.me?.email;
     const showWho = !prev || prev.author_email !== m.author_email || new Date(m.created_at) - new Date(prev.created_at) > 10 * 60 * 1000;
     const t = T[lang()];
     const acts = msgActs(m);
     return `<div class="sb-m${mine ? ' sb-mine' : ''}">${showWho ? `<div class="sb-mw">${esc(mine ? t.you : nameOf(m.author_email, m.author_name))} · ${esc(fmtTime(m.created_at))}</div>` : ''}${acts}
-      <div class="sb-mb${m.deleted ? ' sb-del' : ''}${m.pending ? ' sb-busy' : ''}">${m.deleted ? esc(t.deleted) : m.pending ? esc(String(m.body || '').replace(/…$/, '')) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item) + edMark(m)}</div>${actsLine(m)}</div>`;
+      <div class="sb-mb${m.deleted ? ' sb-del' : ''}${busyNow(m) ? ' sb-busy' : ''}">${m.deleted ? esc(t.deleted) : busyNow(m) ? esc(String(m.body || '').replace(/…$/, '')) : m.pending ? esc(t.andiStuck) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item, m) + edMark(m)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
     const c = chat.open;
@@ -1395,7 +1437,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     } else { await loadConvs(); renderList(); }
   }
   // ANDi is still writing an answer in the open conversation (pending): check back often until it's there
-  const andiBusy = () => !!chat.open && chat.msgs.some((m) => m.pending);
+  const andiBusy = () => !!chat.open && chat.msgs.some(busyNow);
   function schedule() {
     clearInterval(chat.timer);
     if (andi && chatShown()) chat.timer = setInterval(poll, chat.open ? (andiBusy() ? 1200 : 4000) : 20000);
@@ -1941,6 +1983,15 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       }
       const eh = e.target.closest('[data-edits]');
       if (eh) return showHist(Number(eh.dataset.edits));
+      const ap = e.target.closest('[data-apply]');
+      if (ap) {
+        const id = Number(ap.dataset.apply);
+        const m = chat.msgs.find((x) => x.id === id);
+        if (!m || ap.disabled) return;
+        ap.disabled = true; ap.textContent = T[lang()].applying;
+        applyChanges(id, m.item).then((r) => { mergeEdit(r); renderConv(true); }, () => { ap.disabled = false; ap.textContent = T[lang()].apply; toast(T[lang()].failed); });
+        return;
+      }
       const dr = e.target.closest('[data-draft]');
       if (dr) {
         e.preventDefault();
@@ -2205,6 +2256,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
     onSearch(fn) { searchFn = typeof fn === 'function' ? fn : null; if (input) placeholder(); paintSearchClass(); },
     formatMessage,
     itemCard,
+    applyChanges,
     setUtilities(list) {
       utils = Array.isArray(list) ? list.filter((u) => u && u.label) : [];
       if (sideCur && !findTab(sideCur)) closeSide(true);

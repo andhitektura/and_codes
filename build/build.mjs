@@ -6,6 +6,7 @@
 // provisions. Notes that keep several членови as headings ("## Член 5") or bare lines are
 // also split into членови, so other vault layouts keep working.
 
+import { writeAndiIndex } from './andi-index.mjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -460,6 +461,8 @@ const index = {
 };
 fs.writeFileSync(path.join(DIST, 'data', 'index.json'), json(index));
 for (const [id, text] of bundleJson) fs.writeFileSync(path.join(BUNDLES, `${id}.json`), text);
+// ANDi's plain-text index of the acts (build/andi-index.mjs), when this vault has acts
+if (acts.length) writeAndiIndex({ DIST, acts, notes, bundles });
 
 for (const rel of assetFiles) {
   const dest = path.join(DIST, 'files', rel);
