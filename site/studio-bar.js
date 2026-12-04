@@ -243,7 +243,7 @@
 .sb-andi{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:900;display:flex;align-items:flex-end;gap:8px;font-family:inherit;pointer-events:none}
 .sb-andi>*,.sb-andi .sb-andi-btn,.sb-andi .sb-bub-in{pointer-events:auto}
 .sb-andi-btn{all:unset;box-sizing:border-box;flex:none;width:64px;height:65px;cursor:pointer;border-radius:12px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
-.sb-andi-btn svg{width:100%;height:100%;display:block}
+.sb-andi-btn svg{width:100%;height:100%;display:block;overflow:visible}
 .sb-andi-btn:hover{transform:translateY(-2px) rotate(-3deg)}
 /* ANDi is a character: he blinks; while he works on an answer the speech-bubble dots light up in turn and he looks at
    them; when the answer lands his mouth moves for a moment. Still for anyone who asks for less motion. */
@@ -255,10 +255,15 @@
 .sb-andi-btn.sb-think .a-d1{animation-delay:.18s}.sb-andi-btn.sb-think .a-d2{animation-delay:.36s}.sb-andi-btn.sb-think .a-d3{animation-delay:.54s}
 .sb-andi-btn.sb-talk .a-m{animation:sb-talk .22s ease-in-out infinite alternate}
 .sb-andi-btn.sb-talk .a-m2{animation-delay:.11s}
+.sb-andi-btn.sb-talk .a-dot{animation:sb-pop .45s ease-out 1 both}
+.sb-andi-btn.sb-talk .a-d1{animation-delay:.08s}.sb-andi-btn.sb-talk .a-d2{animation-delay:.16s}.sb-andi-btn.sb-talk .a-d3{animation-delay:.24s}
+.sb-andi-btn.sb-unread .a-d3{opacity:0}
+.sb-andi-n.sb-pop{animation:sb-pop .45s ease-out}
+@keyframes sb-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.45)}}
 @keyframes sb-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
 @keyframes sb-dot{0%,70%,100%{opacity:.35;transform:scale(.8)}30%{opacity:1;transform:scale(1.15)}}
 @keyframes sb-talk{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
-@media (prefers-reduced-motion:reduce){.sb-andi-btn svg g{animation:none!important;transition:none!important}.sb-andi-btn.sb-think .a-dot{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sb-andi-btn svg g{animation:none!important;transition:none!important}.sb-andi-btn.sb-think .a-dot{opacity:.5}.sb-andi-n.sb-pop{animation:none}}
 .sb-andi-btn:focus-visible{outline:2px solid #f0c84b;outline-offset:3px}
 .sb-bub{position:relative;margin-bottom:34px;width:230px;max-width:calc(100vw - 92px);transition:width .25s cubic-bezier(.22,1,.36,1)}
 .sb-andi.sb-on .sb-bub{width:360px}
@@ -279,7 +284,7 @@
 .sb-sug .sb-note:hover{background:none}
 .sb-sug a{color:#f0c84b}
 .sb-andi-btn{position:relative}
-.sb-andi-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;pointer-events:none}
+.sb-andi-n{position:absolute;top:calc(7.4% - 10px);left:calc(17% - 10px);min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;pointer-events:none}
 .sb-andi-n[hidden]{display:none}
 .sb-stack{position:absolute;right:0;bottom:calc(100% + 10px);display:none;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
 .sb-andi.sb-on .sb-stack{display:flex}
@@ -1250,8 +1255,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   function paintBadge() {
     if (!badge) return;
     const n = totalUnread();
+    const was = badge.hidden ? 0 : parseInt(badge.textContent, 10) || 0;
     badge.textContent = n > 99 ? '99+' : String(n);
     badge.hidden = !n;
+    // the unread count lives in ANDi's red speech-bubble dot; it pops when the count goes up
+    const btn = badge.parentElement;
+    btn?.classList.toggle('sb-unread', !!n);
+    if (btn && n > was) { badge.classList.remove('sb-pop'); void badge.offsetWidth; badge.classList.add('sb-pop'); }
   }
   async function loadConvs() {
     try {
