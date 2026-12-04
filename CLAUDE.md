@@ -49,3 +49,4 @@ Follow them, with these updates for the new layout:
 - **Saving.** Commit on a branch, push, and open a PR to `main`. Merge only when the owner says so. Every push to `main` rebuilds and deploys the public site (GitHub Pages, `.github/workflows/pages.yml`).
 - **Before a PR.** Run `npm run build`. It must pass, and it regenerates `AI-INSTRUCTIONS.md` from `site/ai-instructions.md`, so commit that file along with vault changes.
 - **Line endings.** Keep them LF. Git on this machine converts on checkout (`core.autocrlf`), so CRLF-only differences are not real changes.
+- `site/studio-bar.js` and `site/studio-line.js` here are the reference copy for the other studio sites: their PR build checks compare against this repo (the same-named branch, else `main`). When the bar changes, open the and_codes PR on the same branch name as the others and merge it with them.
