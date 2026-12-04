@@ -163,7 +163,7 @@
   const team = () => (lang() === 'mk' ? 'https://andhitektura.com/mk/team/' : 'https://andhitektura.com/team/');
 
   const MARK = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5" viewBox="31914.6 21319.23 2455.47 767.47"><g xmlns="http://www.w3.org/2000/svg"><path d="M0 11.3a2.84 2.84 0 1 0 5.67 0 2.84 2.84 0 0 0-5.67 0M-16.3-8.54H4.62l.43.01q.22.02.39.18c.26.24.23.51.23.81v6.53c0 .11-.01.32.02.43.07.3.32.52.63.54h3.91l.44.01c.3.01.56.22.64.51q.04.22.03.43v17.86l-.01.43a.6.6 0 0 1-.19.39c-.25.26-.52.22-.81.22h-26.59a1 1 0 0 1-.41-.11.7.7 0 0 1-.29-.34q-.06-.2-.05-.41V-7.64q-.02-.21.04-.42a.7.7 0 0 1 .67-.48" style="fill:#e1e1e1;fill-rule:nonzero" transform="translate(34063.08 21550.4)scale(27.0691)"/><path d="M0-28.36h15.47q.13-.01.28.02.31.07.46.35c.1.18.09.37.09.56v12.26c0 .19-.02.37.06.56q.13.3.44.39.13.04.28.03h4.08q.15 0 .28-.02.31-.1.46-.38c.09-.18.07-.37.07-.56v-12.26c0-.19-.02-.37.07-.56a.7.7 0 0 1 .45-.37l.28-.02h4.09q.13 0 .28.03.3.1.44.39c.08.19.06.37.06.56V-.82q0 .14-.03.28a.7.7 0 0 1-.37.45c-.19.09-.37.07-.56.07H11.5c-.21 0-.36.02-.55-.11a.7.7 0 0 1-.31-.49l-.01-.58v-3.5c0-.19.02-.38-.06-.57a.8.8 0 0 0-.44-.39l-.28-.03H5.76q-.13 0-.27.03a.7.7 0 0 0-.46.37c-.09.19-.07.37-.07.56v4.08a.7.7 0 0 1-.3.5c-.18.14-.33.13-.55.13H.03a.7.7 0 0 1-.74-.73V-27.6a.7.7 0 0 1 .19-.53.7.7 0 0 1 .52-.23" style="fill:#e1e1e1;fill-rule:nonzero" transform="translate(32777.85 22087)scale(27.0691)"/><path d="M0-11.35a2.83 2.83 0 1 0 5.68 0 2.83 2.83 0 0 0-5.68 0m-4.96-8.5h26.88q.13 0 .25.02.27.09.41.33c.11.18.1.31.1.5V7.62c0 .19.01.32-.09.5a.7.7 0 0 1-.41.34c-.14.04-.36.03-.5.03h-3.92q-.12 0-.24-.03a.7.7 0 0 1-.42-.33c-.1-.17-.09-.3-.09-.49v-9.4c0-.09 0-.42-.02-.51a.7.7 0 0 0-.28-.44l-.24-.11q-.12-.04-.24-.03h-4.18a.7.7 0 0 0-.71.64v9.92l-.02.25q-.04.12-.11.24a1 1 0 0 1-.44.28c-.1.02-.42.01-.52.01H-4.88q-.13 0-.25-.02a.7.7 0 0 1-.53-.55l-.01-.51v-26.62a.7.7 0 0 1 .71-.64" style="fill:#e1e1e1;fill-rule:nonzero" transform="translate(32068.08 21856.69)scale(27.0691)"/></g></svg>`;
-  const ANDI = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5" viewBox="31122.03 18543.31 3129.94 3188.98"><g xmlns="http://www.w3.org/2000/svg"><path d="m34133.86 21614.17 58.02 58.02" style="fill:none;stroke:#7d7d7d;stroke-width:52.08px;stroke-linecap:round;stroke-miterlimit:1.5" transform="matrix(.8 0 0 .8 6755.9 4251.97)"/><path d="m34191.88 21672.19 178.2 178.2" style="fill:none;stroke:#e1e1e1;stroke-width:125.73px;stroke-linecap:round;stroke-miterlimit:1.5" transform="translate(11471.8 7250.04)scale(.66279)"/><path d="M4086.61 472.44a70.9 70.9 0 0 1 70.87 70.87 70.9 70.9 0 0 1-70.87 70.86 70.9 70.9 0 0 1-70.86-70.86 70.9 70.9 0 0 1 70.86-70.87m0 26.85a44.04 44.04 0 0 0-44.01 44.02 44.03 44.03 0 0 0 44.01 44.01 44.03 44.03 0 0 0 44.02-44.01 44.04 44.04 0 0 0-44.02-44.02" style="fill:#e1e1e1" transform="translate(24432.93 20160.24)scale(2.32749)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#f0c84b" transform="translate(28188.98 20216.54)scale(.83333)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#64aaaa" transform="translate(24488.19 19291.34)scale(1.66667)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#46a064" transform="matrix(2.5 0 0 2.5 21082.68 18188.98)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#e14b4b" transform="translate(18031.5 16968.5)scale(3.33333)"/><path d="M4251.97 271.65a35.45 35.45 0 0 0-35.43-35.43h-637.8a35.45 35.45 0 0 0-35.43 35.43v637.8a35.45 35.45 0 0 0 35.43 35.43h637.8a35.45 35.45 0 0 0 35.43-35.43z" style="fill:#e1e1e1" transform="matrix(2.50016 0 0 2.5 23030.91 18897.64)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#232323" transform="matrix(3.1252 0 0 3.125 20314.2 18336.62)"/><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#232323" transform="matrix(2.08347 0 0 2.08333 23877.42 18976.38)"/><path d="M4062.99 759.56c0-28.09-42.34-50.9-94.49-50.9s-94.48 22.81-94.48 50.9v134.42c0 28.09 42.33 50.9 94.48 50.9s94.49-22.81 94.49-50.9z" style="fill:#232323" transform="matrix(.93756 0 0 1.74038 28907.28 19261.06)"/><path d="M4062.99 767.58c0-32.52-21.17-58.92-47.24-58.92h-94.49c-26.07 0-47.24 26.4-47.24 58.92v118.38c0 32.52 21.17 58.92 47.24 58.92h94.49c26.07 0 47.24-26.4 47.24-58.92z" style="fill:#232323" transform="matrix(.62504 0 0 .50117 30767.64 20255.08)"/><path d="M4062.99 767.58c0-32.52-21.17-58.92-47.24-58.92h-94.49c-26.07 0-47.24 26.4-47.24 58.92v118.38c0 32.52 21.17 58.92 47.24 58.92h94.49c26.07 0 47.24-26.4 47.24-58.92z" style="fill:#232323" transform="matrix(.62504 0 0 .50117 29822.7 20255.08)"/><path d="M4062.99 780.57c0-39.69-42.34-71.91-94.49-71.91s-94.48 32.22-94.48 71.91v92.4c0 39.69 42.33 71.91 94.48 71.91s94.49-32.22 94.49-71.91z" style="fill:#232323" transform="matrix(.95132 0 0 1.25 29205.72 19724.41)"/></g></svg>`;
+  const ANDI = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5" viewBox="31619.7 19218.2 2312 2312"><g><path d="M4251.97 271.65a35.45 35.45 0 0 0-35.43-35.43h-637.8a35.45 35.45 0 0 0-35.43 35.43v637.8a35.45 35.45 0 0 0 35.43 35.43h637.8a35.45 35.45 0 0 0 35.43-35.43z" style="fill:#e1e1e1" transform="matrix(2.50016 0 0 2.5 23030.91 18897.64)"/><g class="a-eyes"><g class="a-eye"><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#232323" transform="matrix(3.1252 0 0 3.125 20314.2 18336.62)"/></g><g class="a-eye"><circle cx="4086.61" cy="543.31" r="70.87" style="fill:#232323" transform="matrix(2.08347 0 0 2.08333 23877.42 18976.38)"/></g></g><g class="a-m a-m1"><path d="M4062.99 759.56c0-28.09-42.34-50.9-94.49-50.9s-94.48 22.81-94.48 50.9v134.42c0 28.09 42.33 50.9 94.48 50.9s94.49-22.81 94.49-50.9z" style="fill:#232323" transform="matrix(.93756 0 0 1.74038 28907.28 19261.06)"/></g><path d="M4062.99 767.58c0-32.52-21.17-58.92-47.24-58.92h-94.49c-26.07 0-47.24 26.4-47.24 58.92v118.38c0 32.52 21.17 58.92 47.24 58.92h94.49c26.07 0 47.24-26.4 47.24-58.92z" style="fill:#232323" transform="matrix(.62504 0 0 .50117 30767.64 20255.08)"/><path d="M4062.99 767.58c0-32.52-21.17-58.92-47.24-58.92h-94.49c-26.07 0-47.24 26.4-47.24 58.92v118.38c0 32.52 21.17 58.92 47.24 58.92h94.49c26.07 0 47.24-26.4 47.24-58.92z" style="fill:#232323" transform="matrix(.62504 0 0 .50117 29822.7 20255.08)"/><g class="a-m a-m2"><path d="M4062.99 780.57c0-39.69-42.34-71.91-94.49-71.91s-94.48 32.22-94.48 71.91v92.4c0 39.69 42.33 71.91 94.48 71.91s94.49-32.22 94.49-71.91z" style="fill:#232323" transform="matrix(.95132 0 0 1.25 29205.72 19724.41)"/></g></g></svg>`;
   // where the chat lives: '' on the hub itself; data-hub overrides it (local testing)
   const HUB = me?.dataset.hub ?? (location.hostname === 'hub.andhitektura.com' ? '' : 'https://hub.andhitektura.com');
   const ICON = {
@@ -243,8 +243,23 @@
 .sb-andi{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:900;display:flex;align-items:flex-end;gap:8px;font-family:inherit;pointer-events:none}
 .sb-andi>*,.sb-andi .sb-andi-btn,.sb-andi .sb-bub-in{pointer-events:auto}
 .sb-andi-btn{all:unset;box-sizing:border-box;flex:none;width:64px;height:65px;cursor:pointer;border-radius:12px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
-.sb-andi-btn svg{width:100%;height:100%;display:block}
+.sb-andi-btn svg{width:100%;height:100%;display:block;overflow:visible}
 .sb-andi-btn:hover{transform:translateY(-2px) rotate(-3deg)}
+/* ANDi is a character: he blinks; while he works on an answer he looks around; when the answer lands his mouth moves
+   for a moment; unread messages show as a red right eye with the count. Still for anyone who asks for less motion. */
+.sb-andi-btn svg g{transform-box:fill-box;transform-origin:center}
+.sb-andi-btn .a-eye{animation:sb-blink 6s infinite}
+.sb-andi-btn .a-eyes{transition:transform .4s ease}
+.sb-andi-btn.sb-think .a-eyes{animation:sb-look 2.4s ease-in-out infinite}
+.sb-andi-btn.sb-talk .a-m{animation:sb-talk .22s ease-in-out infinite alternate}
+.sb-andi-btn.sb-talk .a-m2{animation-delay:.11s}
+.sb-andi-btn.sb-unread .a-eye:first-child{opacity:0}
+.sb-andi-n.sb-pop{animation:sb-pop .45s ease-out}
+@keyframes sb-pop{0%,100%{transform:scale(1)}45%{transform:scale(1.45)}}
+@keyframes sb-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
+@keyframes sb-look{0%,100%{transform:translate(0,-40px)}30%,45%{transform:translate(-90px,-60px)}70%,85%{transform:translate(90px,-60px)}}
+@keyframes sb-talk{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+@media (prefers-reduced-motion:reduce){.sb-andi-btn svg g{animation:none!important;transition:none!important}.sb-andi-n.sb-pop{animation:none}}
 .sb-andi-btn:focus-visible{outline:2px solid #f0c84b;outline-offset:3px}
 .sb-bub{position:relative;margin-bottom:34px;width:230px;max-width:calc(100vw - 92px);transition:width .25s cubic-bezier(.22,1,.36,1)}
 .sb-andi.sb-on .sb-bub{width:360px}
@@ -265,7 +280,7 @@
 .sb-sug .sb-note:hover{background:none}
 .sb-sug a{color:#f0c84b}
 .sb-andi-btn{position:relative}
-.sb-andi-n{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;pointer-events:none}
+.sb-andi-n{position:absolute;top:calc(35.3% - 9px);left:calc(63.4% - 9px);min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#e14b4b;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;pointer-events:none}
 .sb-andi-n[hidden]{display:none}
 .sb-stack{position:absolute;right:0;bottom:calc(100% + 10px);display:none;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
 .sb-andi.sb-on .sb-stack{display:flex}
@@ -1236,8 +1251,13 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   function paintBadge() {
     if (!badge) return;
     const n = totalUnread();
+    const was = badge.hidden ? 0 : parseInt(badge.textContent, 10) || 0;
     badge.textContent = n > 99 ? '99+' : String(n);
     badge.hidden = !n;
+    // the unread count is ANDi's right eye (red, with the number); it pops when the count goes up
+    const btn = badge.parentElement;
+    btn?.classList.toggle('sb-unread', !!n);
+    if (btn && n > was) { badge.classList.remove('sb-pop'); void badge.offsetWidth; badge.classList.add('sb-pop'); }
   }
   async function loadConvs() {
     try {
@@ -1315,6 +1335,7 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
       <div class="sb-mb${m.deleted ? ' sb-del' : ''}${busyNow(m) ? ' sb-busy' : ''}">${m.deleted ? esc(t.deleted) : busyNow(m) ? esc(String(m.body || '').replace(/…$/, '')) : m.pending ? esc(t.andiStuck) : (m.title ? `<div class="sb-mt">${esc(m.title)}</div>` : '') + formatMessage(m.body, m.mentions) + itemCard(m.item, m) + edMark(m)}</div>${actsLine(m)}</div>`;
   }
   function renderConv(keepDraft) {
+    andiMood();
     const c = chat.open;
     if (!panel || !c || chat.pick || chat.view !== 'chat') return;
     const t = T[lang()];
@@ -1440,6 +1461,16 @@ html.sb-kb .sb-side{top:calc(var(--sb-vvt,0px) + 8px);bottom:auto;height:calc(va
   }
   // ANDi is still writing an answer in the open conversation (pending): check back often until it's there
   const andiBusy = () => !!chat.open && chat.msgs.some(busyNow);
+  // ANDi's face follows the open ANDi conversation: thinking while an answer is pending, talking for a moment after.
+  var moodBusy = false, talkTimer = 0; // var: renderConv may run before this line
+  function andiMood() {
+    const btn = andi?.querySelector('.sb-andi-btn');
+    if (!btn) return;
+    const busy = andiBusy(); // only ANDi's answers are ever pending
+    btn.classList.toggle('sb-think', busy);
+    if (moodBusy && !busy) { btn.classList.add('sb-talk'); clearTimeout(talkTimer); talkTimer = setTimeout(() => btn.classList.remove('sb-talk'), 1800); }
+    moodBusy = busy;
+  }
   function schedule() {
     clearInterval(chat.timer);
     if (andi && chatShown()) chat.timer = setInterval(poll, chat.open ? (andiBusy() ? 1200 : 4000) : 20000);
